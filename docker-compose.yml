@@ -1,0 +1,56 @@
+# IMR Digital — environnement Docker
+#   docker compose up -d --build        → site sur http://localhost:8080, admin sur /admin
+#   Mailpit (e-mails de test)           → http://localhost:8025
+name: imr-digital
+
+services:
+  app:
+    build:
+      context: .
+    image: imr-digital/website:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:-imr_digital}
+      DB_USERNAME: ${DB_USERNAME:-imr}
+      DB_PASSWORD: ${DB_PASSWORD:-secret}
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-imr_digital}
+      MYSQL_USER: ${DB_USERNAME:-imr}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-secret}
+      TZ: Africa/Niamey
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.24.1
+    restart: unless-stopped
+    profiles: ["dev"]
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+
+volumes:
+  storage:
+  mysql:

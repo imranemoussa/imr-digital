@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 330" width="400" height="330">
+  
+  <g transform="translate(17 8) scale(3)">
+    <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M9 14 V50"/>
+      <path d="M23 50 V14 L39 35 L55 14 V50"/>
+      <path d="M69 50 V14 H83 a10 10 0 0 1 0 20 H69"/>
+    </g>
+    <path d="M82 34 L95 50 H106" stroke="#3DBE86" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="111" cy="50" r="5.5" fill="#3DBE86"/></g>
+  <text x="200" y="246" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="38" letter-spacing="18" fill="#FFFFFF">DIGITAL</text>
+  <text x="200" y="294" text-anchor="middle" font-family="Poppins" font-weight="500" font-size="15" letter-spacing="5" fill="#B4BDCB">WEB · MOBILE · SOLUTIONS</text>
+</svg>
