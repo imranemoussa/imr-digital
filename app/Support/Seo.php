@@ -58,7 +58,7 @@ class Seo
     {
         return $this->description ?? setting(
             'seo_description',
-            'IMR Digital conçoit des logiciels de gestion — DocuCore, Rapidos, Gesko, Distri — et accompagne les organisations dans leur transformation digitale : web, mobile et solutions sur mesure.'
+            'IMR Digital crée des logiciels de gestion, des sites web, des applications mobiles, des vidéos publicitaires et des affiches.'
         );
     }
 

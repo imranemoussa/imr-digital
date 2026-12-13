@@ -11,7 +11,7 @@ class ProductController extends Controller
     public function index(): View
     {
         seo()->title('Nos logiciels')
-            ->description('DocuCore, Rapidos, Gesko et Distri : des logiciels de gestion conçus pour les organisations africaines, disponibles dans le cloud ou sur vos serveurs.');
+            ->description('GESKO, Distri, Rapido et DocuCore : les logiciels de gestion d’IMR Digital.');
 
         return view('pages.products.index', [
             'products' => Product::query()->published()->ordered()->with('latestRelease')->get(),

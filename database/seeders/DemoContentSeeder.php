@@ -37,17 +37,17 @@ class DemoContentSeeder extends Seeder
     {
         $clients = [
             ['Alpha Logistique', 'Transport & logistique', ['distri']],
-            ['Beta Santé', 'Santé', ['docucore', 'rapidos']],
+            ['Beta Santé', 'Santé', ['docucore', 'rapido']],
             ['Gamma Finance', 'Microfinance', ['docucore']],
             ['Delta Éducation', 'Enseignement privé', ['gesko']],
-            ['Epsilon Commerce', 'Grande distribution', ['rapidos', 'distri']],
+            ['Epsilon Commerce', 'Grande distribution', ['rapido', 'distri']],
             ['Zeta Construction', 'BTP', ['docucore']],
             ['Eta Assurances', 'Assurance', ['docucore']],
             ['Theta Distribution', 'Distribution FMCG', ['distri']],
             ['Iota Énergie', 'Énergie', ['docucore']],
             ['Kappa Télécom', 'Télécommunications', ['docucore', 'distri']],
             ['Lambda Institut', 'Enseignement supérieur', ['gesko']],
-            ['Sigma Restauration', 'Restauration', ['rapidos']],
+            ['Sigma Restauration', 'Restauration', ['rapido']],
         ];
 
         foreach ($clients as $index => [$name, $sector, $slugs]) {
@@ -60,11 +60,11 @@ class DemoContentSeeder extends Seeder
     {
         $items = [
             ['docucore', 'Aïcha M.', 'Directrice administrative', 'Gamma Finance', 'Nous retrouvions difficilement nos dossiers de crédit. Avec DocuCore, tout est indexé et validé en ligne : nos délais de traitement ont été divisés par deux.'],
-            ['rapidos', 'Ibrahim S.', 'Gérant', 'Epsilon Commerce', 'Rapidos a changé notre quotidien. Les files d\'attente ont fondu, et je suis les ventes de mes trois magasins en direct depuis mon téléphone.'],
+            ['rapido', 'Ibrahim S.', 'Gérant', 'Epsilon Commerce', 'Rapidos a changé notre quotidien. Les files d\'attente ont fondu, et je suis les ventes de mes trois magasins en direct depuis mon téléphone.'],
             ['gesko', 'Fatouma K.', 'Proviseure', 'Delta Éducation', 'Les bulletins qui nous prenaient une semaine sont prêts en une heure. Et les parents apprécient énormément de recevoir les notes par SMS.'],
             ['distri', 'Moussa A.', 'Directeur commercial', 'Theta Distribution', 'Nos commerciaux ont gagné en efficacité dès le premier mois. Les commandes arrivent au dépôt instantanément et nos impayés ont fortement baissé.'],
             ['docucore', 'Ousmane D.', 'Responsable qualité', 'Zeta Construction', 'Les circuits de validation des plans et des contrats sont enfin tracés. Un vrai gain de temps et de sérénité pour nos audits.'],
-            ['rapidos', 'Mariama B.', 'Propriétaire', 'Sigma Restauration', 'Simple, rapide, et ça marche même quand internet coupe. Exactement ce qu\'il nous fallait pour le restaurant.'],
+            ['rapido', 'Mariama B.', 'Propriétaire', 'Sigma Restauration', 'Simple, rapide, et ça marche même quand internet coupe. Exactement ce qu\'il nous fallait pour le restaurant.'],
         ];
 
         foreach ($items as $index => [$slug, $author, $role, $company, $quote]) {
@@ -88,7 +88,7 @@ class DemoContentSeeder extends Seeder
                 ['3.1.2', 'Correctifs de sécurité', ReleaseType::Security, ReleaseStatus::Released, -10, [['security', 'Renforcement de la politique de mots de passe'], ['fixed', 'Correction de l\'export des métadonnées en CSV']]],
                 ['3.2.0', 'Partage externe et espaces collaboratifs', ReleaseType::Minor, ReleaseStatus::InProgress, 20, [['added', 'Liens de partage expirables'], ['added', 'Dépôt de documents par des partenaires externes']]],
             ],
-            'rapidos' => [
+            'rapido' => [
                 ['2.4.0', 'Module restauration', ReleaseType::Minor, ReleaseStatus::Released, -90, [['added', 'Plan de salle et envoi des commandes en cuisine'], ['added', 'Partage d\'addition']]],
                 ['2.5.0', 'Fidélité et ventes à crédit', ReleaseType::Minor, ReleaseStatus::Released, -30, [['added', 'Cartes de fidélité et points'], ['added', 'Ventes à crédit avec échéancier'], ['improved', 'Synchronisation hors ligne plus fiable']]],
                 ['2.5.1', 'Correctif d\'impression', ReleaseType::Patch, ReleaseStatus::Testing, 5, [['fixed', 'Coupure des tickets sur certaines imprimantes 58 mm']]],
