@@ -34,23 +34,6 @@
         </div>
     </section>
 
-    <section class="section section--dark">
-        <div class="container">
-            <div class="split">
-                <div>
-                    <p class="eyebrow" style="color: var(--green-300)">Notre stack</p>
-                    <h2 class="h2 mt-1">Des technologies éprouvées, maîtrisées de bout en bout</h2>
-                    <p class="lead mt-1">Nous choisissons des technologies modernes, documentées et pérennes, pour des applications performantes et faciles à faire évoluer.</p>
-                </div>
-                <div class="audience-chips">
-                    @foreach (['Laravel', 'PHP', 'Python', 'Django', 'Vue.js', 'React', 'Flutter', 'Kotlin', 'PostgreSQL', 'MySQL', 'Redis', 'Docker', 'Linux', 'API REST'] as $tech)
-                        <span class="chip">{{ $tech }}</span>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    </section>
-
     <section class="section">
         <div class="container">
             <div class="section-head section-head--center">

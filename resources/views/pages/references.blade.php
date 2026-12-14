@@ -6,7 +6,7 @@
     <x-page-hero
         eyebrow="Références"
         title="Ils nous font confiance"
-        lead="Entreprises, institutions, écoles, distributeurs : découvrez les organisations qui s'appuient au quotidien sur IMR Digital."
+        lead="Entreprises, institutions, écoles, distributeurs : découvrez les organisations qui travaillent avec IMR Digital."
         :crumbs="['Références' => null]"
     />
 

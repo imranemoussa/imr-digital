@@ -15,7 +15,7 @@
                 <h2>Hébergement</h2>
                 <p>{{ setting('legal_host', 'À compléter (nom, adresse et téléphone de l\'hébergeur).') }}</p>
                 <h2>Propriété intellectuelle</h2>
-                <p>L'ensemble des contenus de ce site (textes, logos, marques DocuCore, Rapidos, Gesko, Distri, visuels) est la propriété exclusive d'{{ config('company.legal_name') }}. Toute reproduction sans autorisation préalable est interdite.</p>
+                <p>L'ensemble des contenus de ce site (textes, logos, marques GESKO, Distri, Rapido, DocuCore, visuels) est la propriété exclusive d'{{ config('company.legal_name') }}. Toute reproduction sans autorisation préalable est interdite.</p>
             </div>
         </section>
     @else

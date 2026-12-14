@@ -13,10 +13,5 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             ServiceSeeder::class,
         ]);
-
-        // Clients, témoignages, versions et articles fictifs : jamais en production.
-        if (! app()->isProduction()) {
-            $this->call(DemoContentSeeder::class);
-        }
     }
 }

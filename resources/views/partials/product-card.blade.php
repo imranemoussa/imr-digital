@@ -15,6 +15,5 @@
     </ul>
     <div class="product-card__foot">
         <a href="{{ $product->url() }}" class="link-arrow">Découvrir {{ $product->name }}<x-glyph name="arrow-right" /></a>
-        @if ($product->latestRelease)<span class="version-pill">v{{ $product->latestRelease->version }}</span>@endif
     </div>
 </article>

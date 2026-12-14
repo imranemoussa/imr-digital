@@ -931,3 +931,10 @@ a.feature::before { content: none; }
     .marquee__track { animation: none; flex-wrap: wrap; justify-content: center; }
     .marquee__track[aria-hidden="true"] { display: none; }
 }
+
+/* Affiches et vidéos (accueil) */
+.works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.works video, .works img { width: 100%; border-radius: var(--radius); background: #000; }
+.works__video video { aspect-ratio: 9 / 16; }
+.works figcaption { margin-top: 10px; font-size: 0.88rem; }
+@media (max-width: 860px) { .works { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
