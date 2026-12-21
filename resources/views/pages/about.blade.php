@@ -29,6 +29,8 @@
         </div>
     </section>
 
+    <x-ceo-word />
+
     <section class="section section--surface">
         <div class="container">
             <div class="section-head section-head--center">

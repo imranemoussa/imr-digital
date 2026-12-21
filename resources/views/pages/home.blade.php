@@ -48,6 +48,10 @@
         </div>
     </section>
 
+    <x-ceo-word />
+
+    <x-clients-marquee :clients="$clients" />
+
     {{-- Logiciels --}}
     <section class="section section--surface" id="realisations">
         <div class="container">
@@ -63,32 +67,28 @@
         </div>
     </section>
 
-    {{-- Affiches et vidéos --}}
+    {{-- Flyers et motion design --}}
     <section class="section section--dark" id="creations">
         <div class="container">
             <div class="section-head">
-                <p class="eyebrow" style="color: var(--green-300)">Affiches & vidéos</p>
-                <h2 class="h2">La publicité aussi, c'est nous</h2>
-                <p class="lead">Un aperçu avec la campagne de notre logiciel GESKO.</p>
+                <p class="eyebrow" style="color: var(--green-300)">Flyers & motion design</p>
+                <h2 class="h2">Votre publicité, en image et en mouvement</h2>
+                <p class="lead">Affiches, flyers et animations pour les réseaux sociaux. Voici quelques exemples de styles.</p>
             </div>
-            <div class="works">
-                <figure class="works__video">
-                    <video controls preload="none" playsinline poster="{{ asset('assets/images/work/gesko-pub.jpg') }}">
-                        <source src="{{ asset('assets/videos/gesko-pub.mp4') }}" type="video/mp4">
-                    </video>
-                    <figcaption>Spot vertical pour les réseaux sociaux</figcaption>
-                </figure>
-                <figure>
-                    <img src="{{ asset('assets/images/work/affiche-nouveautes.jpg') }}" alt="Affiche des nouveautés GESKO" loading="lazy">
-                    <figcaption>Affiche d'annonce</figcaption>
-                </figure>
-                <figure>
-                    <img src="{{ asset('assets/images/work/affiche-gesko.jpg') }}" alt="Bannière GESKO" loading="lazy">
-                    <figcaption>Bannière de boutique d'applications</figcaption>
-                </figure>
+            <div class="flyers">
+                <div class="motion" role="img" aria-label="Exemple d'animation motion design">
+                    <i class="motion__disc"></i><i class="motion__ring"></i><i class="motion__bar"></i>
+                    <p><span>Votre</span><span>marque</span><span>bouge.</span></p>
+                </div>
+                @foreach (['restaurant' => 'Restauration', 'boutique' => 'Mode', 'formation' => 'Formation', 'concert' => 'Événement', 'promo' => 'Promotion'] as $file => $label)
+                    <figure class="reveal">
+                        <img src="{{ asset('assets/images/flyers/'.$file.'.webp') }}" alt="Exemple de flyer : {{ mb_strtolower($label) }}" width="900" height="1272" loading="lazy">
+                        <figcaption>{{ $label }}</figcaption>
+                    </figure>
+                @endforeach
             </div>
             <div class="actions mt-3">
-                <a href="#contact" class="btn btn--accent">Commander une vidéo ou une affiche<x-glyph name="arrow-right" /></a>
+                <a href="#contact" class="btn btn--accent">Commander un visuel<x-glyph name="arrow-right" /></a>
             </div>
         </div>
     </section>
@@ -180,6 +180,4 @@
             @include('partials.contact-form')
         </div>
     </section>
-
-    <x-clients-marquee :clients="$clients" />
 @endsection
