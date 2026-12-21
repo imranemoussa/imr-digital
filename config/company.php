@@ -19,7 +19,8 @@ return [
 
     'email' => env('COMPANY_EMAIL', 'contact@imr-digital.com'),
     'sales_email' => env('COMPANY_SALES_EMAIL', 'commercial@imr-digital.com'),
-    'phone' => env('COMPANY_PHONE', '+227 00 00 00 00'),
+    'phone' => env('COMPANY_PHONE', '+227 86 42 09 43'),
+    'phone2' => '+227 85 14 74 13',
     'address' => env('COMPANY_ADDRESS', 'Niamey, Niger'),
 
     'social' => [

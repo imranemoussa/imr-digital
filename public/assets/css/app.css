@@ -283,6 +283,13 @@ h1, h2, h3, h4 {
 .site-header--dark { background: var(--ink-900); color: var(--white); }
 .site-header--dark.is-scrolled { background: var(--ink-900); border-bottom-color: var(--line-dark); }
 
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line-soft); font-size: 0.82rem; color: var(--heading); }
+.topbar__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-block: 7px; }
+.topbar a { display: inline-flex; align-items: center; gap: 7px; }
+.topbar a:hover { color: var(--green-600); }
+.topbar .icon { width: 14px; height: 14px; color: var(--green-600); }
+.topbar__mail { margin-left: auto; }
+@media (max-width: 600px) { .topbar__inner { justify-content: center; } .topbar__mail { margin-left: 0; } }
 .navbar { display: flex; align-items: center; gap: 32px; height: var(--header-h); }
 
 .brand { display: flex; align-items: center; flex-shrink: 0; }
@@ -426,10 +433,10 @@ h1, h2, h3, h4 {
 
 .client-logo {
     display: flex; align-items: center; justify-content: center; gap: 10px;
-    height: 56px; min-width: 120px;
+    height: 80px; min-width: 120px;
     color: #8994a6; transition: color 0.25s var(--ease), opacity 0.25s var(--ease);
 }
-.client-logo img { max-height: 48px; max-width: 160px; width: auto; object-fit: contain; filter: grayscale(1); opacity: 0.65; transition: filter 0.25s var(--ease), opacity 0.25s var(--ease); }
+.client-logo img { max-height: 76px; max-width: 180px; width: auto; object-fit: contain; transition: filter 0.25s var(--ease), opacity 0.25s var(--ease); }
 .client-logo:hover img { filter: none; opacity: 1; }
 .client-logo:hover { color: var(--heading); }
 .client-logo__mark {
@@ -932,9 +939,31 @@ a.feature::before { content: none; }
     .marquee__track[aria-hidden="true"] { display: none; }
 }
 
-/* Affiches et vidéos (accueil) */
-.works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
-.works video, .works img { width: 100%; border-radius: var(--radius); background: #000; }
-.works__video video { aspect-ratio: 9 / 16; }
-.works figcaption { margin-top: 10px; font-size: 0.88rem; }
-@media (max-width: 860px) { .works { grid-template-columns: minmax(0, 1fr); max-width: 420px; } }
+/* Mot du PDG */
+.ceo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(32px, 6vw, 72px); align-items: center; }
+.ceo h2 { margin-bottom: 22px; }
+.ceo__photo { background: linear-gradient(180deg, var(--surface-2), var(--green-100)); border-radius: var(--radius-lg); overflow: hidden; }
+.ceo__photo img { display: block; width: 100%; height: auto; }
+.ceo blockquote { font-size: 1.08rem; line-height: 1.8; color: var(--heading); border-left: 3px solid var(--green-500); padding-left: 22px; }
+.ceo blockquote p + p { margin-top: 14px; }
+.ceo__name { margin-top: 24px; font-family: var(--font-display); font-weight: 600; color: var(--heading); }
+.ceo__name span { display: block; font-family: var(--font-sans); font-weight: 500; font-size: 0.9rem; color: var(--green-600); }
+@media (max-width: 800px) { .ceo { grid-template-columns: minmax(0, 1fr); } .ceo__photo { max-width: 340px; margin-inline: auto; width: 100%; } }
+
+/* Flyers et motion design (accueil) */
+.flyers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.flyers img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.flyers figcaption { margin-top: 10px; font-size: 0.88rem; }
+@media (max-width: 760px) { .flyers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } }
+.motion { position: relative; aspect-ratio: 900 / 1272; overflow: hidden; border-radius: var(--radius); background: var(--ink-950); container-type: inline-size; }
+.motion i { position: absolute; display: block; }
+.motion__disc { width: 80%; aspect-ratio: 1; border-radius: 50%; background: var(--green-500); right: -20%; top: -8%; animation: motion-float 6s ease-in-out infinite alternate; }
+.motion__ring { width: 45%; aspect-ratio: 1; border-radius: 50%; border: 5cqw solid var(--green-300); left: 8%; top: 24%; animation: motion-float 4s ease-in-out infinite alternate-reverse; }
+.motion__bar { height: 2.5cqw; width: 70%; left: 9%; bottom: 8%; background: var(--green-400); transform-origin: left; animation: motion-bar 3s var(--ease-out) infinite; }
+.motion p { position: absolute; left: 9%; bottom: 15%; margin: 0; font: 600 17cqw/1.05 var(--font-display); color: var(--white); }
+.motion p span { display: block; animation: motion-in 4.5s var(--ease-out) infinite both; }
+.motion p span:nth-child(2) { animation-delay: 0.2s; }
+.motion p span:nth-child(3) { animation-delay: 0.4s; color: var(--green-300); }
+@keyframes motion-float { to { transform: translate(-8%, 14%) scale(1.08); } }
+@keyframes motion-bar { 0% { transform: scaleX(0); } 60%, 100% { transform: scaleX(1); } }
+@keyframes motion-in { 0% { opacity: 0; transform: translateX(-30%); } 18%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(10%); } }
