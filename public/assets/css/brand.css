@@ -1,0 +1,139 @@
+/* ==========================================================================
+   IMR Digital — Habillage de marque, chargé sur tout le site après app.css.
+   Un seul champ de couleur (le vert de la marque) porte l'en-tête, les hauts
+   de page, les appels à l'action et le pied de page.
+   ========================================================================== */
+:root {
+    --field: #1b6649;        /* blanc dessus : 6,9:1 */
+    --field-deep: #124a35;
+    --field-foot: #0c3426;
+    --field-glass: rgba(18, 74, 53, 0.86);
+    --on-field: #ffffff;
+    --on-field-soft: #d3efe1;
+    --on-field-tint: rgba(255, 255, 255, 0.14);
+    --on-field-tint-hover: rgba(255, 255, 255, 0.24);
+    --control-line: #7d8899; /* bordure de champ : 3,6:1 sur blanc */
+    --accent: var(--green-600);
+    --accent-rgb: 32, 128, 90;
+    --muted: #5a6577;        /* 5,5:1 ou plus, y compris sur fond gris clair */
+}
+.product-page { --accent: var(--green-600); --accent-rgb: 32, 128, 90; }
+
+/* Contrastes : le vert des boutons et des liens passe de 3,4:1 à 5:1 */
+.btn { border-radius: 999px; }
+.btn--primary, .btn--accent { --btn-bg: var(--green-600); }
+.btn--primary:hover, .btn--accent:hover { --btn-bg: var(--green-700); }
+.btn--outline { --btn-bg: transparent; --btn-bd: var(--control-line); }
+.btn .icon { display: none; }
+.lead, .feature p, .product-card__summary { color: var(--text); }
+.field input, .field select, .field textarea { border-color: var(--control-line); background: var(--white); }
+
+/* Étiquettes : une phrase courte, sans capitales ni trait décoratif */
+.eyebrow { font-size: 1rem; letter-spacing: 0; text-transform: none; }
+.eyebrow::before, .feature::before { content: none; }
+.trust__title, .product-card__cat, .mobile-menu__group, .site-footer h3 { font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
+
+/* En-tête */
+.site-header--dark { background: var(--field-deep); }
+.site-header--dark.is-scrolled {
+    background: var(--field-glass); border-bottom-color: transparent; box-shadow: none;
+    -webkit-backdrop-filter: saturate(1.6) blur(20px); backdrop-filter: saturate(1.6) blur(20px);
+}
+.site-header--dark .navbar__cta { --btn-bg: var(--on-field-tint); --btn-bd: transparent; min-height: 44px; }
+.site-header--dark .navbar__cta:hover { --btn-bg: var(--on-field-tint-hover); }
+.mobile-menu__panel { background: var(--field-deep); }
+.mobile-menu__group { color: var(--on-field-soft); }
+
+/* Hauts de page, bandes et pied de page */
+.hero, .page-hero, .section--dark { background: var(--field-deep); }
+.page-hero .eyebrow, .section--dark .eyebrow { color: var(--on-field-soft) !important; }
+.page-hero .lead, .hero .lead, .section--dark .lead { color: var(--on-field-soft); }
+.breadcrumb { color: var(--on-field-soft); }
+.cta-band { background: var(--field); color: var(--on-field-soft); border-radius: 28px; }
+.site-footer { background: var(--field-foot); color: var(--on-field-soft); }
+.hero .btn--primary, .hero .btn--accent, .page-hero .btn--primary, .cta-band .btn--primary, .mobile-menu .btn--primary { --btn-bg: var(--on-field); --btn-fg: var(--ink-900); }
+:is(.hero, .page-hero, .cta-band, .mobile-menu) :is(.btn--primary, .btn--accent):hover { --btn-bg: var(--green-100); }
+:is(.site-header--dark, .hero, .page-hero, .cta-band, .section--dark, .site-footer, .mobile-menu) :focus-visible { outline: 3px solid var(--on-field); outline-offset: 3px; }
+
+/* Clients : une rangée fixe tant qu'ils sont moins de huit */
+.clients-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px clamp(40px, 8vw, 112px); }
+
+/* Repère et lien d'un logiciel ------------------------------------------------ */
+.app-panel__name strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
+.app-panel__name { display: flex; align-items: center; gap: 12px; font-size: 0.95rem; line-height: 1.35; }
+.app-panel__link {
+    display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px;
+    font-family: var(--font-display); font-weight: 500;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px;
+}
+.app-panel__link:hover { text-decoration-thickness: 2px; }
+
+/* Services ------------------------------------------------------------------- */
+.index-split { display: grid; gap: 48px; }
+.index-split .statement { font-size: clamp(1.9rem, 3.2vw, 2.8rem); }
+.index-split .lead { margin: 20px 0 28px; }
+.index-list li { display: grid; gap: 4px 32px; padding-block: 24px; border-top: 1px solid var(--line); }
+.index-list h3 { font-size: 1.15rem; line-height: 1.35; }
+@media (min-width: 1000px) {
+    .index-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(48px, 7vw, 104px); }
+    .index-split__head { position: sticky; top: calc(var(--header-h) + 40px); align-self: start; }
+    .index-list li { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+}
+
+/* L'entreprise --------------------------------------------------------------- */
+.company { background: var(--green-50); }
+.company .app-panel__link { color: var(--green-700); }
+.facts { display: grid; gap: 28px 40px; margin: clamp(36px, 5vw, 64px) 0 24px; }
+.facts dt { font-size: 0.95rem; }
+.facts dd { margin-top: 4px; color: var(--heading); font-family: var(--font-display); font-weight: 500; font-size: 1.15rem; line-height: 1.45; text-wrap: balance; }
+@media (min-width: 700px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Variantes de liste : deux colonnes (fonctions), pleine largeur (services) */
+.index-list--wide h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.2; letter-spacing: -0.02em; }
+.index-list--wide > li { padding-block: 32px; }
+.index-list__items { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; color: var(--heading); font-weight: 500; }
+.index-list .index-list__items li { display: block; padding: 0; border: 0; }
+@media (min-width: 860px) {
+    .index-list--two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 64px; }
+    .index-list--two li { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+
+/* Logiciels en lignes --------------------------------------------------------- */
+.product-rows li { border-top: 1px solid var(--line); }
+.product-rows a { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 16px; padding-block: 20px; }
+.product-rows__name { font-size: 0.95rem; }
+.product-rows strong { display: block; color: var(--heading); font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; }
+.product-rows__text { grid-column: 2; color: var(--text); }
+.product-rows a:hover strong, .product-row h2 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media (min-width: 860px) {
+    .product-rows a { grid-template-columns: auto minmax(0, 2fr) minmax(0, 3fr); column-gap: 24px; }
+    .product-rows__text { grid-column: auto; }
+}
+
+/* Page Logiciels : texte et visuel, un logiciel par rangée --------------------- */
+.products-grid { grid-template-columns: minmax(0, 1fr); gap: clamp(64px, 9vw, 120px); }
+.product-row { display: grid; gap: 32px; align-items: center; }
+.product-row h2 { margin: 24px 0 16px; }
+.product-row .index-list__items { margin-top: 20px; }
+.product-row .app-panel__link { color: var(--green-700); }
+.product-row__visual { --tone: color-mix(in srgb, var(--c) 62%, var(--ink-950)); display: grid; align-items: center; overflow: hidden; border-radius: 28px; background: var(--tone); }
+.product-row .product-visual--screen { align-self: end; width: calc(100% - 40px); margin: 40px 0 0 40px; border-radius: 14px 0 0 0; }
+.product-row .product-visual--figure { width: min(100%, 460px); margin: auto; padding: 24px; }
+@media (min-width: 1000px) { .product-row__visual { min-height: 320px; } .product-row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(48px, 6vw, 88px); } }
+
+/* Dessins au trait (figures.js) : le trait est blanc, les faces prennent la couleur du panneau */
+.product-visual--figure {
+    aspect-ratio: 5 / 4;
+    --hairline-plate: var(--tone); --hairline-hi: var(--on-field); --hairline-stroke: 1.2;
+    --hairline-edge: color-mix(in srgb, var(--on-field) 78%, var(--tone));
+    --hairline-mid: color-mix(in srgb, var(--on-field) 52%, var(--tone));
+    --hairline-lo: color-mix(in srgb, var(--on-field) 30%, var(--tone));
+}
+html:not(.js) :is(.product-visual--figure, .product-row__visual:has(.product-visual--figure)) { display: none; }
+
+/* « Votre marque bouge. » restait invisible quand les animations sont réduites */
+@media (prefers-reduced-motion: reduce) { .motion p span, .motion i { animation: none !important; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .site-header--dark.is-scrolled { background: var(--field-deep); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

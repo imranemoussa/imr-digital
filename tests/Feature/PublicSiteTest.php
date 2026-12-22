@@ -35,14 +35,14 @@ class PublicSiteTest extends TestCase
         $this->assertSame(4, Product::query()->count());
 
         foreach (Product::all() as $product) {
-            $this->get($product->url())->assertOk()->assertSee($product->hero_title)->assertSee('Demander une démo');
+            $this->get($product->url())->assertOk()->assertSee(typo($product->hero_title))->assertSee('Demander une démo');
             $this->get(route('products.changelog', $product->slug))->assertOk();
         }
     }
 
     public function test_home_shows_client_marquee(): void
     {
-        $this->get('/')->assertOk()->assertSee('marquee__track', false)->assertSee('Alpha Logistique');
+        $this->get('/')->assertOk()->assertSee('marquee__track', false)->assertSee('Alpha Laiterie');
     }
 
     public function test_unpublished_product_is_hidden(): void

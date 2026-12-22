@@ -1,6 +1,6 @@
 # IMR Digital — Site vitrine & back-office
 
-Site de l'éditeur de logiciels **IMR Digital** (Web · Mobile · Solutions), avec une landing page dédiée à chacun des quatre logiciels — **DocuCore**, **Rapidos**, **Gesko**, **Distri** — et une administration complète.
+Site de l'éditeur de logiciels **IMR Digital** (Web · Mobile · Solutions), avec une landing page dédiée à chacun des quatre logiciels — **GESKO**, **Distri**, **Rapido**, **DocuCore** — et une administration complète.
 
 - **Back-end** : Laravel 13 (PHP 8.3+), MySQL 8.4 (SQLite possible en local)
 - **Administration** : Filament 5 (`/admin`)
@@ -24,7 +24,13 @@ docker compose --profile dev up -d --build
 | Administration | http://localhost:8080/admin |
 | Mailpit (e-mails de test, profil `dev`) | http://localhost:8025 |
 
-Au premier lancement, le conteneur attend MySQL, applique les migrations, puis charge le contenu initial (logiciels, services, compte administrateur). Hors production (`APP_ENV` ≠ `production`), des **contenus fictifs** de démonstration sont ajoutés : clients, témoignages, versions, articles et demandes.
+Au premier lancement, le conteneur attend MySQL, applique les migrations, puis charge le contenu initial (logiciels, services, compte administrateur). Aucun contenu fictif n'est chargé, quel que soit l'environnement.
+
+Pour remplir un environnement local avec des clients, témoignages, versions, articles et demandes **fictifs** :
+
+```bash
+php artisan db:seed --class=DemoContentSeeder
+```
 
 Commandes utiles :
 
@@ -42,8 +48,6 @@ Volumes persistants : `mysql` (base de données) et `storage` (fichiers téléve
 1. `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, des mots de passe forts (`DB_PASSWORD`, `DB_ROOT_PASSWORD`, `ADMIN_PASSWORD`).
 2. Configurer un vrai serveur SMTP (`MAIL_*`) et lancer sans le profil `dev` : `docker compose up -d --build`.
 3. Placer un proxy TLS (Traefik, Caddy, Nginx, Cloudflare…) devant le port `APP_PORT`.
-
-En production, aucun contenu fictif n'est chargé.
 
 ## Sans Docker (développement)
 
@@ -64,10 +68,10 @@ Tests (SQLite en mémoire) : `php artisan test`.
 
 | Page | Contenu |
 |---|---|
-| Accueil | Hero, suite logicielle, **bandeau défilant des logos clients**, cartes des 4 logiciels, atouts, chiffres clés, services, méthode, témoignages, blog |
+| Accueil | Hero « mur d'écrans » (on entre dans l'écran de GESKO au défilement), logiciels, logos clients (défilants à partir de 8 clients), affiches et vidéos, services |
 | `/logiciels/{slug}` | **Landing page par logiciel**, à la couleur du produit : hero avec maquette d'interface générée, sous-navigation collante, chiffres, présentation et bénéfices, fonctionnalités, étapes, modules à onglets, captures, intégrations, clients, témoignages, tarifs, nouveautés, FAQ, formulaire de démo |
 | `/logiciels/{slug}/nouveautes` | Historique des versions publiées (journal des changements) |
-| Services, Références, À propos, Blog | Pages éditoriales |
+| Services, Références, À propos, Blog | Pages éditoriales (le lien « Blog » n'apparaît que s'il existe un article publié) |
 | `/demo`, `/contact` | Formulaires enregistrés en base et notifiés par e-mail (anti-spam : honeypot + limitation de débit) |
 
 **Transverse** : SEO (Open Graph, données structurées `Organization` et `SoftwareApplication`, `sitemap.xml`, `robots.txt`), pages d'erreur et de maintenance à la charte, accessibilité (clavier, `prefers-reduced-motion`, contenu visible sans JavaScript), responsive.
@@ -110,22 +114,23 @@ app/
 ├── Models/Concerns/         LogsActivity (journal d'audit)
 └── Support/                 Icônes, SEO, notifications, SystemInspector, BackupManager
 config/company.php           Identité par défaut (surchargée par Système › Paramètres du site)
-database/seeders/            Contenu initial des 4 landing pages, services, contenu de démonstration
+database/seeders/            Contenu initial des 4 landing pages, services ; DemoContentSeeder (fictif, tests et local)
 docker/                      Nginx, PHP-FPM, Supervisor, script de démarrage
-public/assets/               CSS, JavaScript, logos IMR Digital
+public/assets/               CSS (app, brand, home), JavaScript (app, figures), images, logos IMR Digital
 resources/views/             Pages, composants (maquette produit, bandeau clients…), vues Filament
 ```
 
-- **Couleurs** : variables CSS en tête de `public/assets/css/app.css` (encre `#0F1729`, vert `#2A9D6F` / `#3DBE86`). Chaque logiciel a sa couleur, définie dans l'admin, qui teinte toute sa landing page.
+- **Couleurs** : palette en tête de `public/assets/css/app.css`, champ vert de la marque dans `public/assets/css/brand.css` (`--field`). Chaque logiciel a sa couleur, définie dans l'admin, qui teinte toute sa landing page.
 - **Icônes** : `<x-glyph name="truck" />`, liste dans `App\Support\IconLibrary` (sélecteur avec aperçu dans l'admin).
 - **Paramètres** : `setting('clé', 'défaut')` et `company('phone')` dans les vues.
+- **Typographie** : `typo($texte)` ajoute les espaces insécables du français (avant `? ! : ;` et dans les guillemets).
 
 ---
 
 ## ⚠️ À valider ou compléter
 
-- **Positionnement des logiciels** : les textes des landing pages ont été rédigés à partir des noms — DocuCore = GED, Rapidos = caisse / point de vente, Gesko = gestion scolaire, Distri = distribution & force de vente. À corriger dans *Catalogue › Logiciels* si besoin.
-- **Contenus fictifs** (hors production) : clients « Alpha Logistique », « Beta Santé »…, témoignages, versions, articles et demandes. À remplacer par les vrais logos et données.
+- **Positionnement des logiciels** : GESKO (gestion de boutique), Distri (production et distribution) et Rapido (assistant IA branché sur le logiciel de gestion) sont décrits d'après leur code. Les textes de **DocuCore** (GED) sont encore génériques et contiennent des promesses à vérifier.
+- **Contenus fictifs** (`DemoContentSeeder`, tests et local uniquement) : clients « Alpha Laiterie », « Beta Pharma »…, témoignages, versions, articles et demandes.
 - **Coordonnées et mentions légales** : adresse, téléphone, e-mails, RCCM/NIF, hébergeur (*Système › Paramètres du site*).
 - **Chiffres clés** de l'accueil et des landing pages, **tarifs** (actuellement « Sur devis »).
 - **Captures d'écran** réelles des logiciels : sans image, une maquette d'interface est générée aux couleurs du produit.

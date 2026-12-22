@@ -36,7 +36,7 @@
                     <li><a href="{{ route('services') }}">Services</a></li>
                     <li><a href="{{ route('references') }}">Références</a></li>
                     <li><a href="{{ route('about') }}">À propos</a></li>
-                    <li><a href="{{ route('blog.index') }}">Blog</a></li>
+                    @if ($hasPosts)<li><a href="{{ route('blog.index') }}">Blog</a></li>@endif
                     <li><a href="{{ route('demo') }}">Demander une démo</a></li>
                 </ul>
             </div>
@@ -45,7 +45,9 @@
                 <h3>Contact</h3>
                 <ul class="site-footer__contact">
                     <li><x-glyph name="map-pin" /><span>{{ company('address') }}</span></li>
-                    <li><x-glyph name="phone" /><a href="{{ phone_href(company('phone')) }}">{{ company('phone') }}</a></li>
+                    @foreach (array_filter([company('phone'), company('phone2')]) as $phone)
+                        <li><x-glyph name="phone" /><a href="{{ phone_href($phone) }}">{{ $phone }}</a></li>
+                    @endforeach
                     <li><x-glyph name="mail" /><a href="mailto:{{ company('email') }}">{{ company('email') }}</a></li>
                 </ul>
             </div>
@@ -57,7 +59,6 @@
                 <a href="{{ route('legal') }}">Mentions légales</a>
                 <a href="{{ route('privacy') }}">Confidentialité</a>
                 <a href="{{ route('sitemap') }}">Plan du site</a>
-                <span class="status-dot">Tous les services sont opérationnels</span>
             </nav>
         </div>
     </div>

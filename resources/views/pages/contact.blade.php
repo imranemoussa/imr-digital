@@ -20,7 +20,7 @@
                     </div>
                     <div class="contact-card">
                         <span class="contact-card__icon"><x-glyph name="phone" /></span>
-                        <div><strong>Téléphone</strong><a href="{{ phone_href(company('phone')) }}">{{ company('phone') }}</a></div>
+                        <div><strong>Téléphone</strong>@foreach (array_filter([company('phone'), company('phone2')]) as $phone)<a href="{{ phone_href($phone) }}">{{ $phone }}</a>@if (! $loop->last)<br>@endif @endforeach</div>
                     </div>
                     <div class="contact-card">
                         <span class="contact-card__icon"><x-glyph name="map-pin" /></span>

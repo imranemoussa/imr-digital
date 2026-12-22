@@ -10,9 +10,10 @@
                 @endforeach
             </nav>
         @endif
-        @if ($eyebrow)<p class="eyebrow">{{ $eyebrow }}</p>@endif
-        <h1 class="h1">{{ $title }}</h1>
-        @if ($lead)<p class="lead">{{ $lead }}</p>@endif
+        {{-- Le fil d'Ariane nomme déjà la page : pas de second libellé. --}}
+        @if ($eyebrow && ! $crumbs)<p class="eyebrow">{{ $eyebrow }}</p>@endif
+        <h1 class="h1">{{ typo($title) }}</h1>
+        @if ($lead)<p class="lead">{{ typo($lead) }}</p>@endif
         {{ $slot }}
     </div>
 </section>

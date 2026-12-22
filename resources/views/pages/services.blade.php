@@ -4,50 +4,48 @@
 
 @section('content')
     <x-page-hero
-        eyebrow="Services"
-        title="Votre partenaire digital, de l'idée à la production"
-        lead="En plus de nos logiciels, notre équipe d'ingénieurs conçoit, développe et opère vos projets web et mobiles avec la même exigence de qualité."
+        title="Ce que vos logiciels ne font pas encore, nous le construisons"
+        lead="Un site, une application pour vos équipes terrain, une connexion au mobile money : la même équipe conçoit, développe et héberge."
         :crumbs="['Services' => null]"
     >
         <div class="actions mt-3">
-            <a href="{{ route('contact') }}" class="btn btn--primary btn--lg">Parler de votre projet<x-glyph name="arrow-right" /></a>
+            <a href="{{ route('contact') }}" class="btn btn--primary btn--lg">Parler de votre projet</a>
         </div>
     </x-page-hero>
 
     <section class="section">
         <div class="container">
-            <div class="grid grid--3">
+            <ul class="index-list index-list--wide">
                 @foreach ($services as $service)
-                    <article class="feature service-card reveal" data-delay="{{ $loop->index % 3 }}">
-                        <h3>{{ $service->title }}</h3>
-                        <p>{{ $service->summary }}</p>
-                        @if ($service->items)
-                            <ul>
-                                @foreach ($service->items as $item)
-                                    <li><x-glyph name="check" stroke="2.25" />{{ $item['label'] ?? '' }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </article>
+                    <li>
+                        <h2>{{ $service->title }}</h2>
+                        <div>
+                            <p>{{ $service->summary }}</p>
+                            @if ($service->items)
+                                <ul class="index-list__items">
+                                    @foreach ($service->items as $item)<li>{{ $item['label'] ?? '' }}</li>@endforeach
+                                </ul>
+                            @endif
+                        </div>
+                    </li>
                 @endforeach
-            </div>
+            </ul>
         </div>
     </section>
 
-    <section class="section">
+    <section class="section section--surface">
         <div class="container">
-            <div class="section-head section-head--center">
-                <p class="eyebrow">Notre façon de travailler</p>
-                <h2 class="h2">Un processus clair, des livraisons régulières</h2>
+            <div class="section-head">
+                <h2 class="h2">Toutes les deux semaines, vous voyez où en est le travail</h2>
             </div>
             <div class="steps">
                 @foreach ([
-                    ['title' => 'Atelier de cadrage', 'text' => 'Objectifs, utilisateurs, périmètre : nous formalisons ensemble le besoin et le budget.'],
-                    ['title' => 'Conception UX/UI', 'text' => 'Maquettes interactives validées avec vous avant la première ligne de code.'],
-                    ['title' => 'Développement agile', 'text' => 'Sprints de deux semaines et démonstrations régulières de l\'avancement.'],
-                    ['title' => 'Mise en production', 'text' => 'Tests, déploiement, formation et maintenance : nous restons à vos côtés.'],
+                    ['title' => 'Le cadrage', 'text' => 'Qui fait quoi, ce qui bloque, ce que cela coûte : le besoin et le budget sont écrits.'],
+                    ['title' => 'Les maquettes', 'text' => 'Vous validez les écrans avant la première ligne de code.'],
+                    ['title' => 'Le développement', 'text' => 'Il avance par étapes de deux semaines, avec une démonstration à la fin.'],
+                    ['title' => 'La mise en service', 'text' => 'Tests, déploiement et formation de vos équipes, puis maintenance.'],
                 ] as $step)
-                    <div class="step reveal" data-delay="{{ $loop->index }}">
+                    <div class="step">
                         <h3>{{ $step['title'] }}</h3>
                         <p>{{ $step['text'] }}</p>
                     </div>
@@ -56,5 +54,7 @@
         </div>
     </section>
 
-    <x-cta-band title="Un projet en tête ?" text="Parlez-nous de votre idée : nous revenons vers vous avec une première estimation sous 72 heures." />
+    @include('partials.flyers')
+
+    <x-cta-band title="Décrivez votre projet, même en trois lignes" text="Vous recevez une première estimation sous 72 heures." />
 @endsection

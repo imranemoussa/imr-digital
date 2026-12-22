@@ -48,3 +48,13 @@ if (! function_exists('phone_href')) {
         return 'tel:'.preg_replace('/[^0-9+]/', '', (string) $phone);
     }
 }
+
+if (! function_exists('typo')) {
+    /**
+     * Espaces insécables du français : évite un « ? » ou un « : » seul en début de ligne.
+     */
+    function typo(?string $text): string
+    {
+        return preg_replace(['/ (?=[?!:;»])/u', '/« /u'], ["\u{00A0}", "«\u{00A0}"], (string) $text);
+    }
+}

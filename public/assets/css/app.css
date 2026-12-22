@@ -925,30 +925,13 @@ a.feature::before { content: none; }
 
 /* 20. Motion & accessibility
    ========================================================================== */
-.js .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
-.js .reveal.is-visible { opacity: 1; transform: none; }
-.reveal[data-delay="1"] { transition-delay: 0.08s; }
-.reveal[data-delay="2"] { transition-delay: 0.16s; }
-.reveal[data-delay="3"] { transition-delay: 0.24s; }
-
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-    .js .reveal { opacity: 1; transform: none; }
     .marquee__track { animation: none; flex-wrap: wrap; justify-content: center; }
     .marquee__track[aria-hidden="true"] { display: none; }
 }
 
-/* Mot du PDG */
-.ceo { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(32px, 6vw, 72px); align-items: center; }
-.ceo h2 { margin-bottom: 22px; }
-.ceo__photo { background: linear-gradient(180deg, var(--surface-2), var(--green-100)); border-radius: var(--radius-lg); overflow: hidden; }
-.ceo__photo img { display: block; width: 100%; height: auto; }
-.ceo blockquote { font-size: 1.08rem; line-height: 1.8; color: var(--heading); border-left: 3px solid var(--green-500); padding-left: 22px; }
-.ceo blockquote p + p { margin-top: 14px; }
-.ceo__name { margin-top: 24px; font-family: var(--font-display); font-weight: 600; color: var(--heading); }
-.ceo__name span { display: block; font-family: var(--font-sans); font-weight: 500; font-size: 0.9rem; color: var(--green-600); }
-@media (max-width: 800px) { .ceo { grid-template-columns: minmax(0, 1fr); } .ceo__photo { max-width: 340px; margin-inline: auto; width: 100%; } }
 
 /* Flyers et motion design (accueil) */
 .flyers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }

@@ -24,7 +24,7 @@
             @else
                 <div class="grid grid--3">
                     @foreach ($posts as $post)
-                        <x-post-card :post="$post" class="reveal" data-delay="{{ $loop->index % 3 }}" />
+                        <x-post-card :post="$post" />
                     @endforeach
                 </div>
                 {{ $posts->links() }}

@@ -29,11 +29,9 @@ class ProductController extends Controller
 
         $product->load(['latestRelease', 'testimonials' => fn ($query) => $query->published()]);
 
-        $clients = $product->clients()->active()->get();
-
         return view('pages.products.show', [
             'product' => $product,
-            'clients' => $clients->isNotEmpty() ? $clients : Client::query()->active()->get(),
+            'clients' => $product->clients()->active()->get(),
             'releases' => $product->publicReleases()->take(3)->get(),
             'others' => Product::query()->published()->ordered()->whereKeyNot($product->id)->get(),
         ]);
