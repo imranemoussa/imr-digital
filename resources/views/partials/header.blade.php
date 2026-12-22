@@ -3,7 +3,6 @@
     $is = fn (string ...$names) => collect($names)->contains(fn ($name) => \Illuminate\Support\Str::is($name, $current));
     $links = [
         ['route' => 'services', 'label' => 'Services', 'active' => $is('services')],
-        ['route' => 'references', 'label' => 'Références', 'active' => $is('references')],
         ['route' => 'about', 'label' => 'À propos', 'active' => $is('about')],
         ...($hasPosts ? [['route' => 'blog.index', 'label' => 'Blog', 'active' => $is('blog.*')]] : []),
     ];

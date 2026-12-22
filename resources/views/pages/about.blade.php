@@ -16,7 +16,7 @@
                     <p class="eyebrow">Notre histoire</p>
                     <h2 class="h2 mt-1">{{ setting('about_title', 'Du projet sur mesure à l\'édition de logiciels') }}</h2>
                     <div class="prose mt-2">
-                        @foreach (preg_split('/\n\s*\n/', setting('about_text', "IMR Digital est une équipe de Niamey. Nous écrivons nos propres logiciels : GESKO pour les boutiques, Distri pour ceux qui produisent et distribuent, Rapido pour interroger ses chiffres en français.\n\nNous faisons aussi des sites web, des applications mobiles, des vidéos publicitaires et des affiches.")) as $paragraph)
+                        @foreach (preg_split('/\n\s*\n/', setting('about_text', "IMR Digital est une équipe de Niamey. Nous écrivons nos propres logiciels : GESKO pour les boutiques, Distri pour ceux qui produisent et distribuent, DocuCore pour les cabinets d'avocats et de notaires, Sahel Fuel pour les réseaux de stations-service, Rapido pour interroger ses chiffres en français.\n\nNous faisons aussi des sites web, des applications mobiles, des vidéos publicitaires et des affiches.")) as $paragraph)
                             <p>{{ $paragraph }}</p>
                         @endforeach
                     </div>

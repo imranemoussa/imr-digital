@@ -1,6 +1,6 @@
 # IMR Digital — Site vitrine & back-office
 
-Site de l'éditeur de logiciels **IMR Digital** (Web · Mobile · Solutions), avec une landing page dédiée à chacun des quatre logiciels — **GESKO**, **Distri**, **Rapido**, **DocuCore** — et une administration complète.
+Site de l'éditeur de logiciels **IMR Digital** (Web · Mobile · Solutions), avec une landing page dédiée à chacun des cinq logiciels — **GESKO**, **Distri**, **Rapido**, **DocuCore**, **Sahel Fuel** — et une administration complète.
 
 - **Back-end** : Laravel 13 (PHP 8.3+), MySQL 8.4 (SQLite possible en local)
 - **Administration** : Filament 5 (`/admin`)
@@ -26,7 +26,7 @@ docker compose --profile dev up -d --build
 
 Au premier lancement, le conteneur attend MySQL, applique les migrations, puis charge le contenu initial (logiciels, services, compte administrateur). Aucun contenu fictif n'est chargé, quel que soit l'environnement.
 
-Pour remplir un environnement local avec des clients, témoignages, versions, articles et demandes **fictifs** :
+Pour remplir un environnement local avec des témoignages, versions, articles et demandes **fictifs** :
 
 ```bash
 php artisan db:seed --class=DemoContentSeeder
@@ -68,11 +68,11 @@ Tests (SQLite en mémoire) : `php artisan test`.
 
 | Page | Contenu |
 |---|---|
-| Accueil | Hero « mur d'écrans » (on entre dans l'écran de GESKO au défilement), logiciels, logos clients (défilants à partir de 8 clients), affiches et vidéos, services |
-| `/logiciels/{slug}` | **Landing page par logiciel**, à la couleur du produit : hero avec maquette d'interface générée, sous-navigation collante, chiffres, présentation et bénéfices, fonctionnalités, étapes, modules à onglets, captures, intégrations, clients, témoignages, tarifs, nouveautés, FAQ, formulaire de démo |
+| Accueil | Hero « le cahier » (une page de crédits écrite à la main, puis la même liste dans GESKO), logiciels, logos clients (défilants à partir de 8 clients), affiches et vidéos, services |
+| `/logiciels/{slug}` | **Landing page par logiciel**, à la couleur du produit : hero avec maquette d'interface générée, sous-navigation collante, chiffres, présentation et bénéfices, fonctionnalités, étapes, modules à onglets, captures (si ajoutées), intégrations, clients, témoignages, tarifs, nouveautés, FAQ, formulaire de démo |
 | `/logiciels/{slug}/nouveautes` | Historique des versions publiées (journal des changements) |
-| Services, Références, À propos, Blog | Pages éditoriales (le lien « Blog » n'apparaît que s'il existe un article publié) |
-| `/demo`, `/contact` | Formulaires enregistrés en base et notifiés par e-mail (anti-spam : honeypot + limitation de débit) |
+| Services, À propos, Blog | Pages éditoriales (le lien « Blog » n'apparaît que s'il existe un article publié) |
+| `/demo`, `/contact` | Formulaires enregistrés en base et notifiés par e-mail (anti-spam : honeypot + limitation de débit). Après l'envoi, un ticket de caisse imprime l'accusé de réception |
 
 **Transverse** : SEO (Open Graph, données structurées `Organization` et `SoftwareApplication`, `sitemap.xml`, `robots.txt`), pages d'erreur et de maintenance à la charte, accessibilité (clavier, `prefers-reduced-motion`, contenu visible sans JavaScript), responsive.
 
@@ -114,7 +114,7 @@ app/
 ├── Models/Concerns/         LogsActivity (journal d'audit)
 └── Support/                 Icônes, SEO, notifications, SystemInspector, BackupManager
 config/company.php           Identité par défaut (surchargée par Système › Paramètres du site)
-database/seeders/            Contenu initial des 4 landing pages, services ; DemoContentSeeder (fictif, tests et local)
+database/seeders/            Contenu initial des 5 landing pages, services ; DemoContentSeeder (fictif, tests et local)
 docker/                      Nginx, PHP-FPM, Supervisor, script de démarrage
 public/assets/               CSS (app, brand, home), JavaScript (app, figures), images, logos IMR Digital
 resources/views/             Pages, composants (maquette produit, bandeau clients…), vues Filament
@@ -129,8 +129,8 @@ resources/views/             Pages, composants (maquette produit, bandeau client
 
 ## ⚠️ À valider ou compléter
 
-- **Positionnement des logiciels** : GESKO (gestion de boutique), Distri (production et distribution) et Rapido (assistant IA branché sur le logiciel de gestion) sont décrits d'après leur code. Les textes de **DocuCore** (GED) sont encore génériques et contiennent des promesses à vérifier.
-- **Contenus fictifs** (`DemoContentSeeder`, tests et local uniquement) : clients « Alpha Laiterie », « Beta Pharma »…, témoignages, versions, articles et demandes.
+- **Positionnement des logiciels** : GESKO (gestion de boutique), Distri (production et distribution) et Rapido (assistant IA branché sur le logiciel de gestion) sont décrits d'après leur code. **DocuCore** (gestion de cabinet : avocats, notaires, huissiers, comptables) est décrit d'après sa description fonctionnelle ; son hero est une fiche dossier reconstruite en code (`components/previews/docucore`), en attendant une vraie capture. **Sahel Fuel** (pilotage de stations-service) est décrit d'après son dépôt (README, architecture, journal des modifications) ; son hero est la clôture d'un poste reconstruite en code (`components/previews/sahel-fuel`), qui sert aussi de visuel sur l'accueil et la liste des logiciels.
+- **Contenus fictifs** (`DemoContentSeeder`, tests et local uniquement) : témoignages, versions, articles et demandes. Aucun client inventé : seuls les trois vrais clients (La Laitière du Sahel, SOLANI, Adnane Mobile, créés par les migrations) apparaissent ; une migration retire les anciens clients fictifs s'ils sont en base.
 - **Coordonnées et mentions légales** : adresse, téléphone, e-mails, RCCM/NIF, hébergeur (*Système › Paramètres du site*).
 - **Chiffres clés** de l'accueil et des landing pages, **tarifs** (actuellement « Sur devis »).
 - **Captures d'écran** réelles des logiciels : sans image, une maquette d'interface est générée aux couleurs du produit.

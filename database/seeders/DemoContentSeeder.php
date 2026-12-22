@@ -6,7 +6,6 @@ use App\Enums\LeadStatus;
 use App\Enums\PostCategory;
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
-use App\Models\Client;
 use App\Models\ContactMessage;
 use App\Models\DemoRequest;
 use App\Models\Post;
@@ -17,8 +16,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Contenu FICTIF de démonstration (clients, témoignages, versions, articles,
- * demandes). À remplacer par les vraies données dans l'administration.
+ * Contenu FICTIF de démonstration (témoignages, versions, articles, demandes).
+ * À remplacer par les vraies données dans l'administration. Pas de clients inventés :
+ * seuls les vrais clients, créés par les migrations, apparaissent sur le site.
  */
 class DemoContentSeeder extends Seeder
 {
@@ -26,34 +26,10 @@ class DemoContentSeeder extends Seeder
     {
         $products = Product::query()->get()->keyBy('slug');
 
-        $this->clients($products);
         $this->testimonials($products);
         $this->releases($products);
         $this->posts($products);
         $this->requests($products);
-    }
-
-    protected function clients($products): void
-    {
-        $clients = [
-            ['Alpha Laiterie', 'Industrie laitière', ['distri']],
-            ['Beta Pharma', 'Pharmacie', ['gesko', 'rapido']],
-            ['Gamma Finance', 'Microfinance', ['docucore']],
-            ['Delta Commerce', 'Commerce de détail', ['gesko', 'rapido']],
-            ['Epsilon Boissons', 'Boissons et eaux', ['distri']],
-            ['Zeta Construction', 'BTP', ['docucore']],
-            ['Eta Quincaillerie', 'Quincaillerie', ['gesko']],
-            ['Theta Distribution', 'Distribution', ['distri']],
-            ['Iota Cosmétiques', 'Cosmétiques', ['gesko']],
-            ['Kappa Assurances', 'Assurance', ['docucore']],
-            ['Lambda Alimentation', 'Alimentation générale', ['gesko', 'rapido']],
-            ['Sigma Biscuiterie', 'Agroalimentaire', ['distri']],
-        ];
-
-        foreach ($clients as $index => [$name, $sector, $slugs]) {
-            $client = Client::query()->updateOrCreate(['name' => $name], ['sector' => $sector, 'sort' => $index + 1, 'is_active' => true]);
-            $client->products()->sync($products->only($slugs)->pluck('id'));
-        }
     }
 
     protected function testimonials($products): void
@@ -62,7 +38,7 @@ class DemoContentSeeder extends Seeder
             ['gesko', 'Ibrahim S.', 'Gérant', 'Delta Commerce', 'Les crédits clients étaient dans un cahier. Maintenant je sais qui doit combien, et le soir je vois ce que mes deux boutiques ont vendu.'],
             ['rapido', 'Fatouma K.', 'Propriétaire', 'Lambda Alimentation', 'Je demande combien on a vendu hier et j\'ai le chiffre tout de suite, sans chercher dans les menus.'],
             ['distri', 'Moussa A.', 'Directeur commercial', 'Theta Distribution', 'Chaque versement d\'un commercial arrive avec la photo du reçu. Les écarts se voient le jour même, plus à la fin du mois.'],
-            ['docucore', 'Aïcha M.', 'Directrice administrative', 'Gamma Finance', 'Nos dossiers de crédit sont classés au même endroit et se retrouvent par leur contenu.'],
+            ['docucore', 'Aïcha M.', 'Avocate associée', 'Gamma Avocats', 'Les pièces, les audiences et les échéances de chaque dossier sont sur la même page. Les rappels arrivent avant l\'audience.'],
             ['gesko', 'Mariama B.', 'Gérante', 'Iota Cosmétiques', 'Le stock baisse à chaque vente. On ne recompte plus tout le magasin pour savoir ce qu\'il faut racheter.'],
             ['distri', 'Ousmane D.', 'Responsable production', 'Sigma Biscuiterie', 'Ce qui sort de l\'atelier, ce qui part en camion et ce qui revient : tout se recoupe dans la même application.'],
         ];
@@ -83,10 +59,10 @@ class DemoContentSeeder extends Seeder
     {
         $data = [
             'docucore' => [
-                ['3.0.0', 'Nouvelle interface et workflows visuels', ReleaseType::Major, ReleaseStatus::Released, -120, [['added', 'Éditeur visuel de circuits de validation'], ['improved', 'Interface entièrement repensée, plus rapide'], ['added', 'Mode sombre']]],
-                ['3.1.0', 'Signature électronique intégrée', ReleaseType::Minor, ReleaseStatus::Released, -45, [['added', 'Signature électronique avec horodatage'], ['improved', 'OCR 40 % plus rapide sur les lots volumineux'], ['fixed', 'Correction de l\'aperçu des fichiers TIFF multipages']]],
-                ['3.1.2', 'Correctifs de sécurité', ReleaseType::Security, ReleaseStatus::Released, -10, [['security', 'Renforcement de la politique de mots de passe'], ['fixed', 'Correction de l\'export des métadonnées en CSV']]],
-                ['3.2.0', 'Partage externe et espaces collaboratifs', ReleaseType::Minor, ReleaseStatus::InProgress, 20, [['added', 'Liens de partage expirables'], ['added', 'Dépôt de documents par des partenaires externes']]],
+                ['3.0.0', 'Application mobile', ReleaseType::Major, ReleaseStatus::Released, -120, [['added', 'Application Android et iPhone reliée par QR code'], ['added', 'Pièces photographiées et rangées dans le dossier'], ['improved', 'Fiche dossier en onglets sur mobile']]],
+                ['3.1.0', 'Modèles du cabinet', ReleaseType::Minor, ReleaseStatus::Released, -45, [['added', 'Coquilles Word remplies avec les données du dossier'], ['added', 'Édition des fichiers Word dans le navigateur'], ['fixed', 'Aperçu des PDF scannés de plusieurs pages']]],
+                ['3.1.2', 'Correctifs de sécurité', ReleaseType::Security, ReleaseStatus::Released, -10, [['security', 'Expiration des sessions inactives'], ['fixed', 'Export CSV du journal d\'audit']]],
+                ['3.2.0', 'Feuilles de temps', ReleaseType::Minor, ReleaseStatus::InProgress, 20, [['added', 'Temps passé converti en lignes de facture'], ['added', 'Temps par collaborateur et par dossier']]],
             ],
             'rapido' => [
                 ['2.4.0', 'Réponses en graphiques', ReleaseType::Minor, ReleaseStatus::Released, -90, [['added', 'Graphiques à côté des tableaux de résultats'], ['added', 'Copie des tableaux vers Excel']]],
@@ -132,7 +108,7 @@ class DemoContentSeeder extends Seeder
     {
         $posts = [
             ['GESKO 4.2 : l\'historique des crédits clients', PostCategory::Product, 'gesko', 'Chaque client a maintenant sa fiche : ce qu\'il doit, depuis quand, et chacun de ses règlements.'],
-            ['5 signes qu\'il est temps de passer à la gestion électronique de documents', PostCategory::Guide, 'docucore', 'Dossiers introuvables, validations interminables, risques de perte : comment savoir si votre organisation est prête pour une GED ?'],
+            ['Audiences, échéances, pièces : tenir les dossiers d\'un cabinet', PostCategory::Guide, 'docucore', 'Ce qu\'un cabinet gagne à réunir sur une même fiche les pièces, l\'agenda et les tâches de chaque dossier.'],
             ['IMR Digital au salon du numérique 2026', PostCategory::Event, null, 'Retrouvez notre équipe et découvrez en avant-première les nouveautés de nos logiciels.'],
         ];
 

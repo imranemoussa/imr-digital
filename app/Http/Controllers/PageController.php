@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\Product;
 use App\Models\Service;
-use App\Models\Testimonial;
 use Illuminate\View\View;
 
 class PageController extends Controller
@@ -17,17 +16,6 @@ class PageController extends Controller
 
         return view('pages.services', [
             'services' => Service::query()->published()->get(),
-        ]);
-    }
-
-    public function references(): View
-    {
-        seo()->title('Références')
-            ->description('Entreprises, institutions et organisations qui font confiance à IMR Digital et à ses logiciels.');
-
-        return view('pages.references', [
-            'clients' => Client::query()->active()->with('products:id,name,color')->get(),
-            'testimonials' => Testimonial::query()->published()->with('product')->get(),
         ]);
     }
 

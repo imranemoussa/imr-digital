@@ -55,6 +55,11 @@ if (! function_exists('typo')) {
      */
     function typo(?string $text): string
     {
-        return preg_replace(['/ (?=[?!:;»])/u', '/« /u'], ["\u{00A0}", "«\u{00A0}"], (string) $text);
+        // Insécable avant ? ! : ; » % et F (franc), après «, et entre les milliers (1 284 500).
+        return preg_replace(
+            ['/ (?=[?!:;»%])/u', '/« /u', '/(?<=\d) (?=\d{3}\b)/u', '/(?<=\d) (?=F\b)/u'],
+            ["\u{00A0}", "«\u{00A0}", "\u{00A0}", "\u{00A0}"],
+            (string) $text,
+        );
     }
 }

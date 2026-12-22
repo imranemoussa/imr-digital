@@ -5,7 +5,7 @@
 @section('content')
     <x-page-hero
         title="Boutique, usine, dossiers : à chaque métier son logiciel"
-        lead="GESKO tient la caisse et le stock. Distri suit la marchandise jusqu'à l'encaissement. DocuCore classe les documents. Rapido répond à vos questions sur les chiffres."
+        lead="GESKO tient la caisse et le stock. Distri suit la marchandise jusqu'à l'encaissement. DocuCore tient les dossiers des cabinets d'avocats, de notaires et d'huissiers. Sahel Fuel recoupe les pompes, les cuves et la caisse des stations-service. Rapido répond à vos questions sur les chiffres."
         :crumbs="['Logiciels' => null]"
     />
 
@@ -21,7 +21,7 @@
 
     <section class="section section--surface">
         <div class="container">
-            <h2 class="h2">Ce qui ne change pas d'un logiciel à l'autre</h2>
+            <h2 class="h2"><mark class="surligne" data-surligne>Ce qui ne change pas d'un logiciel à l'autre</mark></h2>
             <dl class="facts">
                 <div><dt>Où il tourne</dt><dd>Chez nous dans le cloud, ou sur vos serveurs</dd></div>
                 <div><dt>Avec quoi</dt><dd>Un navigateur, une tablette ou un téléphone</dd></div>

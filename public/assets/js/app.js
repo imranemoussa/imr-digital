@@ -33,56 +33,6 @@
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !menu.hidden) close(); });
     }
 
-    /* Hero : le mur (accueil) -------------------------------------------- */
-    const wall = document.querySelector('[data-wall]');
-    if (wall && !reduceMotion) {
-        const scene = wall.querySelector('[data-wall-scene]');
-        const caption = wall.querySelector('[data-wall-focus]');
-        const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-        const MAX_TURN = 7; // degrés
-        let track = 1, dy = 0, dz = 0, turn = 0, aim = 0, frame = 0;
-
-        // Où l'écran central doit arriver : centré sous la légende, presque pleine largeur.
-        const measure = () => {
-            const view = window.innerHeight;
-            const panel = scene.querySelector('.wall__panel--focus');
-            const h = scene.firstElementChild.offsetHeight, w = h * panel.offsetWidth / panel.offsetHeight;
-            const top = caption ? caption.offsetTop + caption.offsetHeight + 24 : 100;
-            const room = view - top - 24;
-            const scale = Math.max(1, Math.min((wall.clientWidth - 32) / w, room / h, 1320 / w));
-            const depth = parseFloat(getComputedStyle(scene).perspective);
-            const origin = scene.offsetTop + scene.offsetHeight * 0.44;
-            dz = depth * (1 - 1 / scale);
-            // Décalage avant projection pour que le centre de l'écran tombe au milieu de la place libre.
-            dy = (top + room / 2 - origin) / scale + scene.offsetHeight * 0.44 - h / 2;
-            track = Math.max(1, wall.offsetHeight - view);
-        };
-        const ease = (t) => t * t * (3 - 2 * t);
-        const draw = () => {
-            frame = 0;
-            const p = Math.min(1, Math.max(0, -wall.getBoundingClientRect().top / track));
-            const move = ease(Math.min(1, p / 0.72));
-            const rise = 1 - (1 - Math.min(1, p / 0.6)) ** 2;
-            turn += (aim * (1 - move) - turn) * 0.12;
-            wall.style.setProperty('--p', p.toFixed(4));
-            wall.style.setProperty('--dy', `${(dy * rise).toFixed(2)}px`);
-            wall.style.setProperty('--dz', `${(dz * move).toFixed(2)}px`);
-            wall.style.setProperty('--turn', `${turn.toFixed(3)}deg`);
-            wall.classList.toggle('is-close', p > 0.4);
-            wall.classList.toggle('is-away', p > 0.3);
-            if (Math.abs(aim * (1 - move) - turn) > 0.01) request();
-        };
-        const request = () => { frame ||= requestAnimationFrame(draw); };
-
-        window.addEventListener('scroll', request, { passive: true });
-        new ResizeObserver(() => { measure(); request(); }).observe(wall.querySelector('.wall__stage'));
-        document.fonts?.ready.then(() => { measure(); request(); });
-        if (finePointer) {
-            wall.addEventListener('pointermove', (event) => { aim = (event.clientX / window.innerWidth - 0.5) * 2 * MAX_TURN; request(); });
-            wall.addEventListener('pointerleave', () => { aim = 0; request(); });
-        }
-    }
-
     /* Dessins au trait (Distri, DocuCore) : chargés à l'approche ---------- */
     const figures = document.querySelectorAll('[data-figure]');
     if (figures.length && 'IntersectionObserver' in window) {
@@ -95,6 +45,20 @@
             });
         }, { rootMargin: '300px 0px' });
         figures.forEach((el) => figureObserver.observe(el));
+    }
+
+    /* Surligneur : le trait se dessine quand le titre arrive à l'écran ---- */
+    const surlignes = document.querySelectorAll('[data-surligne]');
+    if ('IntersectionObserver' in window && !reduceMotion) {
+        const surligneObserver = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+                surligneObserver.unobserve(target);
+                target.classList.add('is-drawn');
+            });
+        }, { threshold: 0.6 });
+        surlignes.forEach((el) => surligneObserver.observe(el));
+    } else {
+        surlignes.forEach((el) => el.classList.add('is-drawn'));
     }
 
     /* Compteurs animés (data-count="120" data-suffix="+") ---------------- */

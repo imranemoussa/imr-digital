@@ -1,7 +1,8 @@
 /*!
- * Dessins au trait « slow » (convoyeur) et « drawer » (meuble à tiroirs).
+ * Dessins au trait « slow » (convoyeur), « drawer » (meuble à tiroirs),
+ * « basket » (panier) et « query » (point d'interrogation).
  * Extrait de @lucasmarkes/hairline 0.5.1, https://github.com/lucasmarkes/hairline
- * Seuls le socle et ces deux figures sont repris.
+ * Seuls le socle et ces quatre figures sont repris.
  *
  * MIT License
  *
@@ -785,6 +786,339 @@ function create(spec, el, options) {
   };
 }
 
+// src/figures/basket.ts
+var A = 40;
+var B = 25;
+var RR = 8;
+var RT = 1.5;
+var H = 30;
+var F = 0.8;
+var FT = 3;
+var FB = 1.4;
+var N = 44;
+var BANDS = [0.45];
+var HH = 30;
+var HR = 8;
+var HT = 1.3;
+var GRIP = 9;
+var GT = 2.6;
+var REST_H = -46;
+var LIFT = 0.6;
+var REACH = 70;
+var S = 3;
+function aim(dx, dy, m) {
+  const a = Math.min(0, (dx + dy) * Math.SQRT1_2) / 2;
+  return [m * (dx - a * Math.SQRT1_2), m * (dy - a * Math.SQRT1_2)];
+}
+function tilter(tx, ty) {
+  const m = Math.hypot(tx, ty), kx = m ? -ty / m : 0, ky = m ? tx / m : 0, c = Math.cos(rad(m)), s = Math.sin(rad(m));
+  return (x, y, z) => {
+    const d = (kx * x + ky * y) * (1 - c);
+    return [x * c + ky * z * s + kx * d, y * c - kx * z * s + ky * d, z * c + (kx * y - ky * x) * s];
+  };
+}
+function stations(ring, n) {
+  const L7 = [0];
+  for (let i = 1; i <= ring.length; i++) {
+    const p = ring[i - 1], q = ring[i % ring.length];
+    L7.push(L7[i - 1] + Math.hypot(q.u - p.u, q.v - p.v));
+  }
+  return Array.from({ length: n }, (_, k) => {
+    const s = k / n * L7[ring.length];
+    let i = 0;
+    while (L7[i + 1] < s) i++;
+    const p = ring[i], q = ring[(i + 1) % ring.length], f = (s - L7[i]) / (L7[i + 1] - L7[i] || 1);
+    return { u: p.u + (q.u - p.u) * f, v: p.v + (q.v - p.v) * f, nu: p.nu, nv: p.nv };
+  });
+}
+function tube(Q, rho, closed = false) {
+  const n = Q.length, L7 = [], R9 = [], T18 = [];
+  for (let i = 0; i < n; i++) {
+    const a = Q[closed ? (i + n - 1) % n : Math.max(i - 1, 0)], b = Q[closed ? (i + 1) % n : Math.min(i + 1, n - 1)];
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
+    T18.push([tx, ty]);
+    L7.push([Q[i][0] - ty * rho, Q[i][1] + tx * rho]);
+    R9.push([Q[i][0] + ty * rho, Q[i][1] - tx * rho]);
+  }
+  if (closed) return poly(L7) + poly(R9.reverse());
+  const cap = (c, t, d) => Array.from({ length: 7 }, (_, k) => {
+    const th = Math.PI * (k + 1) / 8, co = Math.cos(th) * d, si = Math.sin(th) * d;
+    return [c[0] + rho * (-t[1] * co + t[0] * si), c[1] + rho * (t[0] * co + t[1] * si)];
+  });
+  return poly([...L7, ...cap(Q[n - 1], T18[n - 1], 1), ...R9.reverse(), ...cap(Q[0], T18[0], -1)]);
+}
+var ARM = /* @__PURE__ */ (() => [
+  [-B, 0],
+  ...Array.from({ length: 9 }, (_, k) => {
+    const t = Math.PI - Math.PI / 2 * (k / 8);
+    return [-B + HR + HR * Math.cos(t), HH - HR + HR * Math.sin(t)];
+  }),
+  ...Array.from({ length: 9 }, (_, k) => {
+    const t = Math.PI / 2 * (1 - k / 8);
+    return [B - HR + HR * Math.cos(t), HH - HR + HR * Math.sin(t)];
+  }),
+  [B, 0]
+])();
+var GRIPS = [[-GRIP, HH], [GRIP, HH]];
+var swing = (phi) => {
+  const c = Math.cos(rad(phi)), s = Math.sin(rad(phi));
+  return (p) => [p[1] * s, p[0], H + p[1] * c];
+};
+var mount = ({ stage, svg, read }, value) => {
+  const bag = disposer();
+  const C = Cam(45, 0.5, S);
+  const MAXT = TABLE.basket[2];
+  const HMAX2 = REST_H + LIFT * MAXT;
+  const rim = rrect(-A, -B, A, B, RR, 14), wires = stations(rim, N);
+  const floor = rim.map((q) => ({ ...q, u: q.u * F, v: q.v * F }));
+  const lid2 = rrect(-A * F + FB, -B * F + FB, A * F - FB, B * F - FB, RR * F - FB, 14);
+  const ext = [];
+  for (let k = -1; k < 8; k++) {
+    const R10 = tilter(...aim(Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4), k < 0 ? 0 : MAXT));
+    for (const q of rim) ext.push(R10(q.u, q.v, H + RT), R10(q.u * F, q.v * F, 0));
+    for (const phi of [REST_H, HMAX2]) for (const p of ARM) ext.push(R10(...swing(phi)(p)));
+  }
+  fit(C, ext, 200, 166);
+  const P0 = proj(C), sw = Math.sqrt(1 - C.k * C.k), cam = [Math.sin(C.az) * sw, Math.cos(C.az) * sw, C.k];
+  const g = mk("g", {}, svg);
+  const far = mk("path", { class: "nf lo" }, g);
+  const base = solid(g);
+  const near = mk("path", { class: "nf lo" }, g);
+  const ring = mk("path", { class: "sil" }, g);
+  const bar2 = mk("path", { class: "sil" }, g);
+  const grip = mk("path", { class: "sil" }, g);
+  const tx = spring(0), ty = spring(0), hp = spring(REST_H, { k: 60, c: 6, eps: 0.02 });
+  let dX = NaN, dY = NaN, dH = NaN, R9 = tilter(0, 0);
+  const at2 = (p) => P0(...R9(...p));
+  const facing2 = (q) => {
+    const n = R9(q.nu, q.nv, 0);
+    return n[0] * cam[0] + n[1] * cam[1] + n[2] * cam[2] >= 0;
+  };
+  function draw() {
+    const moved = tx.x !== dX || ty.x !== dY;
+    if (moved) {
+      dX = tx.x;
+      dY = ty.x;
+      R9 = tilter(dX, dY);
+      put(base, {
+        sil: poly(hull(floor.map((q) => at2([q.u, q.v, 0])).concat(floor.map((q) => at2([q.u, q.v, FT]))))),
+        crease: open(run(lid2, facing2).map((q) => at2([q.u, q.v, FT])))
+      });
+      const d = ["", ""];
+      for (const q of wires) d[+facing2(q)] += seg(at2([q.u * F - q.nu, q.v * F - q.nv, FT]), at2([q.u, q.v, H]));
+      for (const b of BANDS) {
+        const z = FT + (H - FT) * b, k = F + (1 - F) * b;
+        rim.forEach((q, i) => {
+          const r = rim[(i + 1) % rim.length];
+          d[+facing2(q)] += seg(at2([q.u * k, q.v * k, z]), at2([r.u * k, r.v * k, z]));
+        });
+      }
+      far.setAttribute("d", d[0]);
+      near.setAttribute("d", d[1]);
+      ring.setAttribute("d", tube(rim.map((q) => at2([q.u, q.v, H])), RT * S, true));
+    }
+    if (moved || hp.x !== dH) {
+      dH = hp.x;
+      const s = swing(dH);
+      bar2.setAttribute("d", tube(ARM.map((p) => at2(s(p))), HT * S));
+      grip.setAttribute("d", tube(GRIPS.map((p) => at2(s(p))), GT * S));
+    }
+  }
+  const loop = register(stage, (dt) => {
+    const a = stepS(tx, dt), b = stepS(ty, dt);
+    hp.t = Math.min(REST_H + LIFT * Math.hypot(tx.x, ty.x), HMAX2);
+    const c = stepS(hp, dt);
+    draw();
+    return a || b || c;
+  });
+  bag.add(loop.unregister);
+  let tmax = value, over = false, gx = 0, gy = 0;
+  function retarget() {
+    const r = Math.hypot(gx, gy), m = over && r ? clamp(tmax, 0, MAXT) * clamp(r / REACH, 0, 1) : 0;
+    [tx.t, ty.t] = m ? aim(gx / r, gy / r, m) : [0, 0];
+    read.textContent = over ? `tilt ${Math.round(Math.hypot(tx.t, ty.t))}\xB0 \xB7 0` : "rest";
+    ring.classList.toggle("hi", !over);
+    base.sil.classList.toggle("hi", over);
+    loop.wake();
+  }
+  retarget();
+  bag.add(pointer(stage, {
+    // the pointer on a plane through the basket's middle, which never moves
+    move: (p) => {
+      over = true;
+      [gx, gy] = unproj(C, p[0], p[1], H / 2);
+      retarget();
+    },
+    leave: () => {
+      over = false;
+      retarget();
+    }
+  }));
+  bag.add(() => svg.replaceChildren());
+  return { set: (v) => {
+    tmax = v;
+    retarget();
+  }, destroy: bag.dispose };
+};
+
+// src/figures/query.ts
+var PR3 = 27;
+var PH4 = 6;
+var B5 = 1.6;
+var T11 = 4.3;
+var R6 = 16;
+var ZC2 = 66;
+var A0 = 200;
+var A1 = -35;
+var ZK = 38;
+var ZS = 29;
+var BR2 = 6;
+var SWAY = 0.2;
+var TRAVEL3 = 4;
+var FACE2 = -45;
+var REST11 = 36;
+var REACH2 = 150;
+var S6 = 2.6;
+var LIGHT2 = [-Math.SQRT1_2, -Math.SQRT1_2];
+var GLEAM = 0.4;
+var LINE = /* @__PURE__ */ (() => {
+  const pts = [];
+  for (let i = 0; i <= 30; i++) {
+    const a2 = rad(A0 + (A1 - A0) * i / 30);
+    pts.push([R6 * Math.cos(a2), ZC2 + R6 * Math.sin(a2)]);
+  }
+  const e = pts[pts.length - 1], a = rad(A1), t = [Math.sin(a), -Math.cos(a)];
+  const c1 = [e[0] + t[0] * 10, e[1] + t[1] * 10], c2 = [0, ZK + 10];
+  for (let i = 1; i <= 20; i++) {
+    const u = i / 20, w = 1 - u;
+    pts.push([w * w * w * e[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0], w * w * w * e[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * ZK]);
+  }
+  pts.push([0, ZS]);
+  return pts;
+})();
+var ARC2 = [2, 28];
+function lean(Q, i, d) {
+  const a = Q[Math.max(i - 1, 0)], b = Q[Math.min(i + 1, Q.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, k = d * (nx * LIGHT2[0] + ny * LIGHT2[1]);
+  return [Q[i][0] + nx * k, Q[i][1] + ny * k];
+}
+function cross2(p, q, r, s) {
+  const e0 = q[0] - p[0], e1 = q[1] - p[1], f0 = s[0] - r[0], f1 = s[1] - r[1], g0 = r[0] - p[0], g1 = r[1] - p[1];
+  const d = e0 * f1 - e1 * f0;
+  if (!d) return null;
+  const t = (g0 * f1 - g1 * f0) / d, u = (g0 * e1 - g1 * e0) / d;
+  return t > 0 && t < 1 && u > 0 && u < 1 ? [p[0] + t * e0, p[1] + t * e1] : null;
+}
+function untangle3(L7) {
+  for (let i = 0; i < L7.length - 3; i++) for (let j = L7.length - 2; j > i + 1; j--) {
+    const x = cross2(L7[i], L7[i + 1], L7[j], L7[j + 1]);
+    if (x) {
+      L7.splice(i + 1, j - i, x);
+      break;
+    }
+  }
+  return L7;
+}
+function tube5(Q, rho) {
+  const n = Q.length, A2 = [], Bk = [], tan = [];
+  for (let i = 0; i < n; i++) {
+    const a = Q[Math.max(i - 1, 0)], c = Q[i], b = Q[Math.min(i + 1, n - 1)];
+    const l0 = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, l1 = Math.hypot(b[0] - c[0], b[1] - c[1]) || 1;
+    let tx = (c[0] - a[0]) / l0 + (b[0] - c[0]) / l1, ty = (c[1] - a[1]) / l0 + (b[1] - c[1]) / l1;
+    const l = Math.hypot(tx, ty) || 1;
+    tx /= l;
+    ty /= l;
+    tan.push([tx, ty]);
+    A2.push([c[0] - ty * rho, c[1] + tx * rho]);
+    Bk.push([c[0] + ty * rho, c[1] - tx * rho]);
+  }
+  const dome = (c, t) => Array.from({ length: 9 }, (_, k) => {
+    const a = Math.PI * (k + 1) / 10, cs = -Math.cos(a), sn = -Math.sin(a);
+    return [c[0] + rho * (-t[1] * cs + t[0] * sn), c[1] + rho * (t[0] * cs + t[1] * sn)];
+  });
+  const cut2 = (c) => Array.from({ length: 7 }, (_, k) => {
+    const a = Math.PI * (7 - k) / 8;
+    return [c[0] + rho * Math.cos(a), c[1] + rho * 0.5 * Math.sin(a)];
+  });
+  return poly([...untangle3(A2), ...cut2(Q[n - 1]), ...untangle3(Bk).reverse(), ...dome(Q[0], tan[0])]);
+}
+var mount20 = ({ stage, svg, read }, value) => {
+  const bag = disposer();
+  const TMAX2 = TABLE.query[2];
+  let max = value, over = false;
+  const at2 = (th) => {
+    const a = rad(FACE2 - th), c = Math.cos(a), n = Math.sin(a);
+    return (s, z) => [s * c, s * n, z];
+  };
+  const ball = (lag, th) => at2(th)(clamp(lag * SWAY, -TRAVEL3, TRAVEL3), PH4 + BR2);
+  const C = Cam(45, 0.5, S6);
+  const ext = [[-PR3, 0, 0], [PR3, 0, 0], [0, -PR3, 0], [0, PR3, 0]];
+  for (const th of [-TMAX2, -TMAX2 / 2, 0, TMAX2 / 2, TMAX2]) for (const p of LINE) {
+    const q = at2(th)(p[0], p[1]);
+    ext.push([q[0], q[1], q[2] + T11], [q[0], q[1], q[2] - T11]);
+  }
+  fit(C, ext, 200, 166);
+  C.ox += 200 - proj(C)(0, 0, 0)[0];
+  const P = proj(C), front2 = facing(C), rho = T11 * S6;
+  const g = mk("g", {}, svg);
+  put(solid(g), prism(P, front2, circ(PR3, 72), circ(PR3 - B5, 72), 0, PH4));
+  const dot = solid(g);
+  const disc2 = circ(BR2 * S6, 40), shine = circ(BR2 * S6 * 0.62, 40).slice(23, 31);
+  const bar2 = mk("path", { class: "sil" }, g);
+  const gleam = mk("path", { class: "nf lo" }, g);
+  const rest = () => -Math.min(REST11, 0.9 * max);
+  const sp = spring(rest()), roll = spring(rest(), { k: 36, c: 7 });
+  let dH = NaN, dB = NaN;
+  function draw() {
+    if (sp.x !== dH) {
+      dH = sp.x;
+      const w = at2(sp.x);
+      const Q = LINE.map((p) => P(...w(p[0], p[1])));
+      bar2.setAttribute("d", tube5(Q, rho));
+      gleam.setAttribute("d", open(Q.slice(ARC2[0], ARC2[1]).map((c, i) => lean(Q, ARC2[0] + i, GLEAM * rho))));
+    }
+    const lag = sp.x - roll.x;
+    if (lag !== dB) {
+      dB = lag;
+      const c = P(...ball(lag, roll.x));
+      put(dot, { sil: poly(disc2.map((q) => [c[0] + q.u, c[1] + q.v])), crease: open(shine.map((q) => [c[0] + q.u, c[1] + q.v])) });
+    }
+  }
+  const loop = register(stage, (dt) => {
+    roll.t = sp.x;
+    const a = stepS(sp, dt), b = stepS(roll, dt);
+    draw();
+    return a || b;
+  });
+  bag.add(loop.unregister);
+  const cx = P(0, 0, 0)[0];
+  let px = cx;
+  function retarget() {
+    sp.t = over ? max * clamp((px - cx) / REACH2, -1, 1) : rest();
+    read.textContent = over ? `turn ${Math.abs(Math.round(sp.t))}\xB0 \xB7 0` : "rest";
+    dot.sil.classList.toggle("hi", !over);
+    bar2.classList.toggle("hi", over);
+    loop.wake();
+  }
+  retarget();
+  bag.add(pointer(stage, {
+    move: (p) => {
+      over = true;
+      px = p[0];
+      retarget();
+    },
+    leave: () => {
+      over = false;
+      retarget();
+    }
+  }));
+  bag.add(() => svg.replaceChildren());
+  return { set: (v) => {
+    max = v;
+    retarget();
+  }, destroy: bag.dispose };
+};
+
 // src/figures/drawer.ts
 var N3 = 3;
 var W3 = 54;
@@ -1036,3 +1370,5 @@ var mount28 = ({ stage, svg, read }, value) => {
 
 export const slow = (el, options) => create({ id: "slow", label: "", rest: "", engine: mount28 }, el, options);
 export const drawer = (el, options) => create({ id: "drawer", label: "", rest: "", engine: mount5 }, el, options);
+export const basket = (el, options) => create({ id: "basket", label: "", rest: "", engine: mount }, el, options);
+export const query = (el, options) => create({ id: "query", label: "", rest: "", engine: mount20 }, el, options);

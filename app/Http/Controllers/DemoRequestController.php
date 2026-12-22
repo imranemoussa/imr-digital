@@ -39,6 +39,13 @@ class DemoRequestController extends Controller
 
         Notifier::send(new DemoRequestReceived($demo));
 
-        return back()->with('status', 'demo-sent');
+        return back()->withFragment('envoi')->with([
+            'status' => 'demo-sent',
+            'receipt' => [
+                'ref' => $demo->id,
+                'at' => $demo->created_at->format('d/m/Y H:i'),
+                'lines' => ['Démonstration' => $product?->name ?? 'À préciser', 'Au nom de' => $demo->full_name, 'Entreprise' => $demo->company],
+            ],
+        ]);
     }
 }

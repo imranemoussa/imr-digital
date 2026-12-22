@@ -25,14 +25,19 @@ class PublicSiteTest extends TestCase
 
     public function test_main_pages_render(): void
     {
-        foreach (['/', '/logiciels', '/services', '/references', '/a-propos', '/blog', '/demo', '/contact', '/mentions-legales', '/confidentialite', '/sitemap.xml', '/robots.txt'] as $url) {
+        foreach (['/', '/logiciels', '/services', '/a-propos', '/blog', '/demo', '/contact', '/mentions-legales', '/confidentialite', '/sitemap.xml', '/robots.txt'] as $url) {
             $this->get($url)->assertOk();
         }
     }
 
+    public function test_old_references_page_redirects_to_about(): void
+    {
+        $this->get('/references')->assertStatus(301)->assertRedirect('/a-propos');
+    }
+
     public function test_each_product_has_a_landing_page_and_changelog(): void
     {
-        $this->assertSame(4, Product::query()->count());
+        $this->assertSame(5, Product::query()->count());
 
         foreach (Product::all() as $product) {
             $this->get($product->url())->assertOk()->assertSee(typo($product->hero_title))->assertSee('Demander une démo');
@@ -42,7 +47,14 @@ class PublicSiteTest extends TestCase
 
     public function test_home_shows_client_marquee(): void
     {
-        $this->get('/')->assertOk()->assertSee('marquee__track', false)->assertSee('Alpha Laiterie');
+        $this->get('/')->assertOk()->assertSee('La Laitière du Sahel')->assertSee('SOLANI')->assertSee('Adnane Mobile')->assertDontSee('Alpha Laiterie');
+    }
+
+    public function test_product_pages_show_their_real_clients(): void
+    {
+        $this->get('/logiciels/distri')->assertOk()->assertSee('Ils utilisent Distri')->assertSee('La Laitière du Sahel');
+        $this->get('/logiciels/gesko')->assertOk()->assertSee('Ils utilisent GESKO')->assertSee('Adnane Mobile');
+        $this->get('/logiciels/rapido')->assertOk()->assertDontSee('Ils utilisent Rapido');
     }
 
     public function test_unpublished_product_is_hidden(): void

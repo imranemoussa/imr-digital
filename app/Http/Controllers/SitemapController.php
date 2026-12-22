@@ -14,7 +14,6 @@ class SitemapController extends Controller
             ['loc' => route('home'), 'priority' => '1.0'],
             ['loc' => route('products.index'), 'priority' => '0.9'],
             ['loc' => route('services'), 'priority' => '0.7'],
-            ['loc' => route('references'), 'priority' => '0.7'],
             ['loc' => route('about'), 'priority' => '0.6'],
             ['loc' => route('blog.index'), 'priority' => '0.6'],
             ['loc' => route('demo'), 'priority' => '0.6'],

@@ -34,7 +34,6 @@
                 <h3>Entreprise</h3>
                 <ul>
                     <li><a href="{{ route('services') }}">Services</a></li>
-                    <li><a href="{{ route('references') }}">Références</a></li>
                     <li><a href="{{ route('about') }}">À propos</a></li>
                     @if ($hasPosts)<li><a href="{{ route('blog.index') }}">Blog</a></li>@endif
                     <li><a href="{{ route('demo') }}">Demander une démo</a></li>

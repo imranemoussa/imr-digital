@@ -71,6 +71,9 @@
                 <div class="hero-visual">
                     @if ($product->hero_image)
                         <img src="{{ $product->heroImageUrl() }}" alt="Capture d'écran de {{ $product->name }}" class="mockup" style="width: 100%">
+                    @elseif (view()->exists('components.previews.'.$product->slug))
+                        {{-- Écran reconstruit en code, en attendant une vraie capture --}}
+                        <x-dynamic-component :component="'previews.'.$product->slug" :product="$product" />
                     @else
                         <x-mockup :product="$product" />
                     @endif
@@ -227,7 +230,6 @@
                 <div class="split">
                     <div>
                         <h2 class="h2">Ce qui se branche sur {{ $product->name }}</h2>
-                        <p class="lead mt-1">Et une API pour relier vos autres outils.</p>
                     </div>
                     <div class="audience-chips">
                         @foreach ($product->integrations as $integration)
@@ -295,7 +297,6 @@
                 <div class="section-head section-head--split">
                     <div>
                         <h2 class="h2">Ce qui a changé dans {{ $product->name }}</h2>
-                        <p class="lead">Les mises à jour sont incluses dans votre abonnement et déployées sans interruption de service.</p>
                     </div>
                     <a href="{{ route('products.changelog', $product->slug) }}" class="btn btn--outline">Historique complet<x-glyph name="arrow-right" /></a>
                 </div>

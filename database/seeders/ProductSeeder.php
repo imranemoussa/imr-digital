@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Client;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -12,24 +13,35 @@ use Illuminate\Support\Facades\Storage;
  */
 class ProductSeeder extends Seeder
 {
-    private const HERO = ['gesko' => 'gesko-tableau.jpg', 'rapido' => 'rapido-graphique.jpg'];
+    /*
+     * Pas de capture d'écran par défaut : chaque logiciel a un dessin au trait (components/product-visual)
+     * et un écran reconstruit en code (components/previews). Une capture ajoutée dans l'administration
+     * (Catalogue › Logiciels › Médias) les remplace.
+     */
+    private const HERO = [];
 
-    private const SHOTS = [
-        'gesko' => ['gesko-caisse.jpg', 'gesko-stock.jpg', 'gesko-credits.jpg'],
-        'rapido' => ['rapido-tableau.jpg', 'rapido-rapport.jpg'],
-    ];
+    private const SHOTS = [];
+
+    /** Vrais clients (créés par les migrations) et les logiciels qu'ils utilisent. */
+    private const CLIENTS = ['La Laitière du Sahel' => ['distri'], 'Adnane Mobile' => ['gesko']];
 
     public function run(): void
     {
         foreach ($this->products() as $index => $data) {
             $slug = $data['slug'];
-            $extra = array_filter([
-                'logo' => $this->publish("$slug.png"),
+            // Relancer le seeder remet le contenu d'origine, captures comprises : on vide donc celles qui n'en ont pas.
+            $extra = [
+                ...array_filter(['logo' => $this->publish("$slug.png")]),
                 'hero_image' => $this->publish(self::HERO[$slug] ?? null),
                 'screenshots' => array_values(array_filter(array_map($this->publish(...), self::SHOTS[$slug] ?? []))),
-            ]);
+            ];
 
             Product::query()->updateOrCreate(['slug' => $slug], [...$data, ...$extra, 'sort' => $index + 1]);
+        }
+
+        foreach (self::CLIENTS as $name => $slugs) {
+            Client::query()->where('name', $name)->first()
+                ?->products()->syncWithoutDetaching(Product::query()->whereIn('slug', $slugs)->pluck('id'));
         }
     }
 
@@ -367,66 +379,327 @@ class ProductSeeder extends Seeder
                 'seo_description' => 'Rapido, l’assistant conversationnel d’IMR Digital pour logiciels de gestion : questions en français, tableaux, graphiques et voix.',
             ],
             [
+                'stats' => [],
+                'plans' => [],
                 'name' => 'DocuCore',
                 'slug' => 'docucore',
-                'category' => 'Gestion électronique de documents',
-                'tagline' => 'Tous vos documents, archivés, retrouvés et validés en quelques secondes.',
-                'summary' => 'DocuCore numérise, classe et sécurise l\'ensemble de vos documents. Recherche plein texte, circuits de validation et archivage à valeur probante : fini les dossiers perdus.',
+                'category' => 'Gestion de cabinet',
                 'color' => '#3B5BDB',
-                'icon' => 'file-search',
-                'hero_title' => 'La mémoire documentaire de votre organisation, enfin maîtrisée',
-                'hero_subtitle' => 'Numérisez, classez, partagez et validez vos documents depuis une plateforme unique, sécurisée et accessible partout — même avec une connexion limitée.',
-                'description' => '<p>Courriers, contrats, factures, dossiers du personnel : dans la plupart des organisations, les documents sont dispersés entre armoires, disques durs et boîtes e-mail. Retrouver la bonne version prend du temps, et les pertes coûtent cher.</p><p><strong>DocuCore centralise tout votre patrimoine documentaire</strong> dans un espace unique. Chaque document est indexé automatiquement (OCR), rangé selon votre plan de classement et protégé par des droits d\'accès précis. Les circuits de validation remplacent les parapheurs, et chaque action est tracée.</p>',
-                'stats' => [],
+                'icon' => 'briefcase',
+                'tagline' => 'Les clients, les dossiers, les pièces et les audiences du cabinet, au même endroit.',
+                'summary' => 'DocuCore est le logiciel de gestion des cabinets d’avocats, de notaires, d’huissiers et des cabinets comptables : clients, dossiers, documents, agenda des audiences, honoraires et assistant IA. Il s’installe sur le serveur du cabinet, avec une application mobile.',
+                'hero_title' => 'Chaque dossier du cabinet, sur une seule page',
+                'hero_subtitle' => 'Clients, pièces, audiences, échéances, honoraires et temps passé. DocuCore s’installe sur le serveur du cabinet : vos dossiers n’en sortent pas.',
+                'description' => '<p>Dans un cabinet, un dossier vit à plusieurs endroits : les pièces dans une armoire ou sur un disque, les audiences dans un agenda, les échéances dans la tête de l’avocat, les honoraires dans un tableur.</p><p><strong>DocuCore les réunit dans la fiche du dossier.</strong> Chaque document est rattaché à un client et à un dossier, le texte des pièces scannées devient recherchable, et l’agenda prévient avant chaque audience. Le logiciel est installé sur un serveur, dans les locaux du cabinet : les données ne sont pas stockées chez un prestataire.</p>',
                 'features' => [
-                    ['icon' => 'scan', 'title' => 'Numérisation & OCR', 'description' => 'Scannez par lots, la reconnaissance de caractères rend chaque document consultable par son contenu.'],
-                    ['icon' => 'search', 'title' => 'Recherche plein texte', 'description' => 'Retrouvez un document par un mot, un montant, une date ou une métadonnée, en quelques secondes.'],
-                    ['icon' => 'git-branch', 'title' => 'Circuits de validation', 'description' => 'Définissez des workflows d\'approbation : visas, relances automatiques et historique complet.'],
-                    ['icon' => 'pen', 'title' => 'Signature électronique', 'description' => 'Faites signer vos documents en ligne, sans impression, avec horodatage et preuve d\'intégrité.'],
-                    ['icon' => 'archive', 'title' => 'Archivage probant', 'description' => 'Durées de conservation, versions figées et empreintes numériques pour une valeur légale durable.'],
-                    ['icon' => 'lock', 'title' => 'Droits & confidentialité', 'description' => 'Accès par service, par dossier ou par document ; chiffrement des données au repos et en transit.'],
-                ],
-                'modules' => [
-                    ['icon' => 'folder', 'title' => 'Classement', 'description' => 'Un plan de classement à votre image, appliqué automatiquement à chaque nouveau document.', 'items' => "Arborescence personnalisable\nMétadonnées et étiquettes\nModèles de dossiers\nGestion des versions"],
-                    ['icon' => 'mail', 'title' => 'Courrier', 'description' => 'Enregistrez, affectez et suivez le courrier entrant et sortant jusqu\'à sa réponse.', 'items' => "Registre arrivée / départ\nAffectation aux services\nAlertes de délai\nAccusés de réception"],
-                    ['icon' => 'git-branch', 'title' => 'Workflows', 'description' => 'Automatisez les circuits de validation de vos factures, contrats et demandes internes.', 'items' => "Éditeur visuel de circuits\nVisas et délégations\nRelances automatiques\nTableaux de suivi"],
-                    ['icon' => 'archive', 'title' => 'Archives', 'description' => 'Conservez vos documents dans le respect des obligations légales, avec un sort final maîtrisé.', 'items' => "Règles de conservation\nEmpreintes et horodatage\nBordereaux d'élimination\nExport normalisé"],
-                    ['icon' => 'users', 'title' => 'Espace collaboratif', 'description' => 'Partagez des dossiers avec vos partenaires externes, en toute sécurité.', 'items' => "Liens de partage expirables\nCommentaires et annotations\nDépôt de documents externe\nNotifications"],
-                ],
-                'steps' => [
-                    ['title' => 'Audit documentaire', 'description' => 'Nous analysons vos flux et définissons ensemble le plan de classement.'],
-                    ['title' => 'Reprise de l\'existant', 'description' => 'Vos archives papier et numériques sont importées et indexées.'],
-                    ['title' => 'Paramétrage des circuits', 'description' => 'Droits, workflows et modèles sont configurés pour chaque service.'],
-                    ['title' => 'Formation & lancement', 'description' => 'Vos équipes sont formées, DocuCore devient le réflexe quotidien.'],
-                ],
-                'benefits' => [
-                    ['title' => 'Des recherches instantanées', 'description' => 'Plus besoin de fouiller les armoires : tout est retrouvé en quelques secondes.'],
-                    ['title' => 'Des validations plus rapides', 'description' => 'Les circuits numériques divisent par trois les délais d\'approbation.'],
-                    ['title' => 'Une conformité sans effort', 'description' => 'Traçabilité, durées de conservation et preuves d\'intégrité intégrées.'],
-                    ['title' => 'Des économies concrètes', 'description' => 'Moins de papier, d\'impressions, d\'espace de stockage et de temps perdu.'],
+                    [
+                        'icon' => 'folder',
+                        'title' => 'Clients et dossiers',
+                        'description' => 'Références automatiques, procédure, avocat principal, sous-dossier pour l’appel, et l’équipe du dossier avec ses droits.',
+                    ],
+                    [
+                        'icon' => 'file-text',
+                        'title' => 'Documents et versions',
+                        'description' => 'PDF, Word, Excel et images classés par type et par statut, avec l’aperçu dans le navigateur et chaque version gardée.',
+                    ],
+                    [
+                        'icon' => 'search',
+                        'title' => 'Recherche dans les scans',
+                        'description' => 'Le texte des PDF scannés et des photos est lu automatiquement : une pièce se retrouve par ce qu’elle contient.',
+                    ],
+                    [
+                        'icon' => 'calendar',
+                        'title' => 'Agenda et rappels',
+                        'description' => 'Audiences, rendez-vous et échéances, rappelés 3 jours et 2 jours avant, puis 1 h, 30 min et 15 min avant.',
+                    ],
+                    [
+                        'icon' => 'clipboard-check',
+                        'title' => 'Tâches et échéances',
+                        'description' => 'Chaque tâche a son dossier, son responsable et sa date. Les retards ressortent en rouge, collaborateur par collaborateur.',
+                    ],
+                    [
+                        'icon' => 'shield-check',
+                        'title' => 'Droits et journal',
+                        'description' => 'Lecture, écriture ou validation par dossier, pièces confidentielles, et un journal exportable de qui a fait quoi.',
+                    ],
                 ],
                 'audiences' => [
-                    ['icon' => 'landmark', 'label' => 'Administrations'],
-                    ['icon' => 'building', 'label' => 'Entreprises'],
-                    ['icon' => 'banknote', 'label' => 'Banques & assurances'],
-                    ['icon' => 'briefcase', 'label' => 'Cabinets & études'],
-                    ['icon' => 'globe', 'label' => 'ONG & projets'],
+                    ['label' => 'Cabinets d’avocats'],
+                    ['label' => 'Notaires'],
+                    ['label' => 'Huissiers et commissaires de justice'],
+                    ['label' => 'Cabinets comptables'],
+                    ['label' => 'Services juridiques d’entreprise'],
+                ],
+                'benefits' => [
+                    [
+                        'title' => 'Le dossier tient sur une page',
+                        'description' => 'Pièces, audiences, tâches, temps passé et discussion de l’équipe, au même endroit.',
+                    ],
+                    [
+                        'title' => 'Les audiences sont rappelées',
+                        'description' => 'Par notification, et par e-mail si l’envoi est configuré.',
+                    ],
+                    [
+                        'title' => 'Chacun voit ce qui le concerne',
+                        'description' => 'Les pièces confidentielles ne s’ouvrent qu’aux personnes autorisées.',
+                    ],
+                    [
+                        'title' => 'Les données restent au cabinet',
+                        'description' => 'Le serveur est dans vos locaux et sauvegardé chaque nuit.',
+                    ],
+                ],
+                'steps' => [
+                    [
+                        'title' => 'Le serveur',
+                        'description' => 'Nous installons DocuCore sur un serveur, dans les locaux du cabinet.',
+                    ],
+                    [
+                        'title' => 'Les comptes',
+                        'description' => 'L’administrateur crée les comptes et choisit les droits de chaque collaborateur.',
+                    ],
+                    [
+                        'title' => 'Les téléphones',
+                        'description' => 'Chaque collaborateur scanne un QR code pour relier l’application au serveur.',
+                    ],
+                    [
+                        'title' => 'Les modules',
+                        'description' => 'Ils s’activent quand le cabinet en a besoin, sur place ou par code d’activation.',
+                    ],
+                ],
+                'modules' => [
+                    [
+                        'icon' => 'file-text',
+                        'title' => 'Modèles du cabinet',
+                        'description' => 'Vos assignations, conclusions, contrats et mises en demeure, gardés tels quels, avec la mise en page et le logo du cabinet.',
+                        'items' => "Classement par catégories et versions\nFichiers Word modifiés dans le navigateur\nNom du client, adresse et référence remplis seuls\nDocument final rangé dans le dossier du client",
+                    ],
+                    [
+                        'icon' => 'coins',
+                        'title' => 'Honoraires et temps',
+                        'description' => 'Factures, paiements et temps passé, rattachés au client et au dossier.',
+                        'items' => "Factures PDF aux couleurs du cabinet\nUn ou plusieurs paiements par facture\nTemps passé par dossier et par collaborateur\nTemps converti en lignes de facture\nEncaissements, encours et factures en retard",
+                    ],
+                    [
+                        'icon' => 'message',
+                        'title' => 'Assistant IA',
+                        'description' => 'Il comprend les demandes en français, à l’écrit ou à la voix, et n’agit qu’avec les droits de la personne connectée.',
+                        'items' => "Retrouver une pièce ou un dossier\nLire et résumer un document\nPréparer un dossier, une tâche, une audience ou une facture\nRien n’est modifié sans votre confirmation\nPièces confidentielles jamais transmises\nLecture des pièces scannées : parties, dates, montants",
+                    ],
+                    [
+                        'icon' => 'smartphone',
+                        'title' => 'Application mobile',
+                        'description' => 'Sur Android et iPhone. Rien n’est gardé sur le téléphone : un appareil perdu ne laisse pas fuir les dossiers.',
+                        'items' => "Clients, dossiers, agenda, tâches et factures\nUne pièce photographiée, rangée dans le bon dossier\nLa même conversation avec l’assistant que sur le site\nEn déplacement, par un tunnel sécurisé",
+                    ],
+                    [
+                        'icon' => 'mail',
+                        'title' => 'Messagerie et e-mails',
+                        'description' => 'Les échanges de l’équipe et les e-mails aux clients, sans quitter le dossier.',
+                        'items' => "Conversations individuelles ou de groupe\nUne discussion propre à chaque dossier\nE-mails envoyés depuis l’adresse du cabinet\nConfrères, huissiers, experts et banques dans les contacts",
+                    ],
+                    [
+                        'icon' => 'pen',
+                        'title' => 'Signatures et saisies',
+                        'description' => 'Faire signer un document à distance, et suivre les saisies du recouvrement.',
+                        'items' => "Lien de signature envoyé au signataire\nSuivi, relance ou annulation de la demande\nSaisies : type, montant, date de dépôt, dossiers liés",
+                    ],
                 ],
                 'integrations' => [
-                    ['label' => 'Scanners réseau'], ['label' => 'Messagerie e-mail'], ['label' => 'Microsoft Office'], ['label' => 'ERP & comptabilité'], ['label' => 'Annuaire LDAP'], ['label' => 'API REST'],
-                ],
-                'plans' => [
-                    ['name' => 'Essentiel', 'description' => 'Pour les petites équipes qui démarrent leur dématérialisation.', 'price' => 'Sur devis', 'period' => 'par mois, jusqu\'à 10 utilisateurs', 'features' => "Classement et recherche plein texte\nOCR inclus\n100 Go de stockage\nSupport par e-mail", 'highlighted' => false, 'cta' => 'Demander un devis'],
-                    ['name' => 'Business', 'description' => 'Pour les organisations qui automatisent leurs circuits.', 'price' => 'Sur devis', 'period' => 'par mois, jusqu\'à 50 utilisateurs', 'features' => "Tout Essentiel\nWorkflows et signature électronique\nModule courrier\n1 To de stockage\nSupport prioritaire", 'highlighted' => true, 'cta' => 'Demander une démo'],
-                    ['name' => 'Entreprise', 'description' => 'Pour les grands comptes et les installations sur site.', 'price' => 'Sur mesure', 'period' => 'utilisateurs illimités', 'features' => "Tout Business\nInstallation sur vos serveurs\nArchivage probant\nSSO / LDAP\nAccompagnement dédié", 'highlighted' => false, 'cta' => 'Nous contacter'],
+                    ['label' => 'Navigateur, au bureau'],
+                    ['label' => 'Application Android et iPhone'],
+                    ['label' => 'Tunnel sécurisé en déplacement'],
+                    ['label' => 'QR code pour relier un téléphone'],
+                    ['label' => 'Word, Excel, PDF et images'],
+                    ['label' => 'Exports PDF, CSV et Excel'],
                 ],
                 'faqs' => [
-                    ['question' => 'Mes documents sont-ils en sécurité ?', 'answer' => 'Oui. Les données sont chiffrées en transit et au repos, sauvegardées chaque jour, et l\'accès est contrôlé par des droits précis. Chaque consultation et modification est tracée.'],
-                    ['question' => 'Peut-on installer DocuCore sur nos propres serveurs ?', 'answer' => 'Oui, DocuCore est disponible en cloud (hébergé par IMR Digital) ou en installation sur site, sur votre infrastructure.'],
-                    ['question' => 'Comment reprendre nos archives existantes ?', 'answer' => 'Nos équipes vous accompagnent : import de fichiers numériques en masse, et numérisation de vos archives papier avec indexation automatique.'],
-                    ['question' => 'DocuCore fonctionne-t-il avec une connexion limitée ?', 'answer' => 'L\'interface est optimisée pour les connexions lentes, et les envois de fichiers volumineux reprennent automatiquement en cas de coupure.'],
+                    [
+                        'question' => 'Où sont stockées nos données ?',
+                        'answer' => 'Sur un serveur installé dans les locaux du cabinet. Les dossiers, les documents et la base de données ne sont pas hébergés chez un prestataire extérieur.',
+                    ],
+                    [
+                        'question' => 'Comment DocuCore est-il vendu ?',
+                        'answer' => 'Par modules. Le cabinet démarre avec le socle, puis active les modules dont il a besoin, quand il en a besoin. Le prix dépend des modules choisis : nous établissons un devis.',
+                    ],
+                    [
+                        'question' => 'Peut-on travailler hors du cabinet ?',
+                        'answer' => 'Oui, avec l’application mobile. En déplacement, le téléphone passe par un tunnel sécurisé, sans que le serveur soit ouvert à Internet.',
+                    ],
+                    [
+                        'question' => 'Que se passe-t-il si un téléphone est perdu ?',
+                        'answer' => 'L’application ne garde ni dossier ni document sur le téléphone, seulement la session et l’adresse du serveur. Les informations sont chargées depuis le serveur du cabinet au moment où on les consulte.',
+                    ],
+                    [
+                        'question' => 'L’assistant IA voit-il nos pièces confidentielles ?',
+                        'answer' => 'Non. Il ne reçoit que le texte nécessaire à la demande. Les documents confidentiels, les comptes, les mots de passe et les clés ne lui sont jamais transmis. La voix dictée est transcrite sur le serveur du cabinet, puis l’enregistrement est effacé.',
+                    ],
+                    [
+                        'question' => 'Les données sont-elles sauvegardées ?',
+                        'answer' => 'Une sauvegarde complète, base de données et fichiers, est faite chaque nuit sur le serveur du cabinet. Nous recommandons d’en garder aussi une copie hors du cabinet.',
+                    ],
+                    [
+                        'question' => 'Peut-on ajouter un module plus tard ?',
+                        'answer' => 'Oui. Il s’active sur place ou à distance par un code d’activation, sans réinstaller DocuCore.',
+                    ],
                 ],
-                'seo_description' => 'DocuCore, la GED d\'IMR Digital : numérisation, OCR, recherche plein texte, workflows de validation, signature électronique et archivage probant.',
+                'seo_description' => 'DocuCore, le logiciel de gestion de cabinet d’IMR Digital : clients, dossiers, documents, agenda des audiences, honoraires et assistant IA, installé sur le serveur du cabinet.',
+            ],
+            [
+                'stats' => [],
+                'plans' => [],
+                'name' => 'Sahel Fuel',
+                'slug' => 'sahel-fuel',
+                'category' => 'Stations-service',
+                'color' => '#0E6E75',
+                'icon' => 'gauge',
+                'tagline' => 'Les index, les cuves, la caisse et les bons de chaque station, recoupés chaque jour.',
+                'summary' => 'Sahel Fuel est le logiciel de pilotage des réseaux de stations-service : relevé des index de pompe, jaugeage des cuves, clôture des postes, approvisionnements, clients sous contrat, bons carburant et boutique. Une console web pour la direction, une application mobile pour les stations.',
+                'hero_title' => 'Chaque litre vendu se retrouve dans la caisse',
+                'hero_subtitle' => 'Le pompiste relève ses index avec une photo du compteur, la cuve est jaugée, le poste est clôturé. Sahel Fuel compare ce qui est sorti des pompes à ce qui est entré en caisse.',
+                'description' => '<p>Dans un réseau de stations, les écarts se cachent entre le compteur de la pompe, la jauge de la cuve et le tiroir-caisse. Quand on les découvre à la fin du mois, il est trop tard pour savoir d’où ils viennent.</p><p><strong>Sahel Fuel les fait apparaître à la clôture de chaque poste.</strong> Les litres relevés aux pistolets donnent le montant attendu ; les espèces et les bons encaissés donnent le montant remis. La différence s’affiche tout de suite, et le gérant valide le poste en voyant les photos des compteurs.</p>',
+                'features' => [
+                    [
+                        'icon' => 'gauge',
+                        'title' => 'Index des pompes',
+                        'description' => 'À l’ouverture et à la clôture du poste, chaque pistolet est relevé, avec la photo du compteur.',
+                    ],
+                    [
+                        'icon' => 'database',
+                        'title' => 'Cuves et jaugeages',
+                        'description' => 'Le niveau de chaque cuve, le taux de remplissage et le seuil d’alerte. Une cuve jamais jaugée reste « inconnue », pas vide.',
+                    ],
+                    [
+                        'icon' => 'wallet',
+                        'title' => 'Clôture des postes',
+                        'description' => 'Écart = espèces + bons − montant attendu. Manquants et excédents sont présentés séparément.',
+                    ],
+                    [
+                        'icon' => 'truck',
+                        'title' => 'Approvisionnements',
+                        'description' => 'Chaque réception en cuve avec son bon de livraison. Un même bon ne peut pas être saisi deux fois.',
+                    ],
+                    [
+                        'icon' => 'users',
+                        'title' => 'Clients sous contrat',
+                        'description' => 'Factures, règlements et reste à payer. Une facture qui dépasserait le plafond de crédit est refusée.',
+                    ],
+                    [
+                        'icon' => 'alert-circle',
+                        'title' => 'Anomalies et alertes',
+                        'description' => 'Écarts de stock, ruptures proches, maintenance et contrôles terrain, signalés à la direction.',
+                    ],
+                ],
+                'audiences' => [
+                    ['label' => 'Réseaux de stations-service'],
+                    ['label' => 'Distributeurs de carburant'],
+                    ['label' => 'Stations indépendantes'],
+                    ['label' => 'Gérants et pompistes'],
+                ],
+                'benefits' => [
+                    [
+                        'title' => 'L’écart se voit à la clôture',
+                        'description' => 'Pas à la fin du mois : poste par poste, pompiste par pompiste.',
+                    ],
+                    [
+                        'title' => 'Chaque relevé a sa preuve',
+                        'description' => 'Photos des compteurs et des jauges, bons de livraison : une photo ne sert qu’une fois.',
+                    ],
+                    [
+                        'title' => 'Le terrain travaille sans réseau',
+                        'description' => 'L’application mobile enregistre hors ligne et envoie tout au retour de la connexion.',
+                    ],
+                    [
+                        'title' => 'Chacun voit sa part',
+                        'description' => 'Direction, gérant, contrôleur, comptable et pompiste ont chacun leurs droits et leurs écrans.',
+                    ],
+                ],
+                'steps' => [
+                    [
+                        'title' => 'Votre installation',
+                        'description' => 'Chaque société a sa propre installation, sa base de données et ses sauvegardes.',
+                    ],
+                    [
+                        'title' => 'Vos stations',
+                        'description' => 'Nous déclarons les pompes, les pistolets, les cuves et le prix de chaque carburant.',
+                    ],
+                    [
+                        'title' => 'Vos équipes',
+                        'description' => 'Chaque compte reçoit son rôle. Les pompistes installent l’application sur leur téléphone.',
+                    ],
+                    [
+                        'title' => 'Vos modules',
+                        'description' => 'Ils s’activent selon votre offre : bons carburant, boutique, rapports, maintenance.',
+                    ],
+                ],
+                'modules' => [
+                    [
+                        'icon' => 'smartphone',
+                        'title' => 'Application des stations',
+                        'description' => 'Sur Android et iPhone, pour les pompistes et les gérants, y compris là où le réseau coupe.',
+                        'items' => "Prise de poste avec le code agent\nIndex d’ouverture et de clôture, photo du compteur obligatoire\nJaugeage des cuves et signalement d’anomalie\nValidation des postes par le gérant\nSaisie hors ligne, envoyée au retour du réseau",
+                    ],
+                    [
+                        'icon' => 'receipt',
+                        'title' => 'Bons carburant',
+                        'description' => 'Des bons achetés par une société pour ses agents, encaissés à la pompe.',
+                        'items' => "Émission par lot, dix vignettes recto-verso par feuille A4\nCode à seize chiffres et QR code\nSolde consulté avant de servir\nUn bon perdu ou volé s’annule\nUn bon n’est jamais débité deux fois",
+                    ],
+                    [
+                        'icon' => 'store',
+                        'title' => 'Boutique de la station',
+                        'description' => 'La boutique et ses produits, avec le même contrôle que le carburant.',
+                        'items' => "Catalogue commun à tout le réseau\nStock par station, avec seuils\nCaisse de la boutique\nComptage physique, la démarque chiffrée au prix de vente",
+                    ],
+                    [
+                        'icon' => 'bar-chart',
+                        'title' => 'Rapports',
+                        'description' => 'Les totaux du réseau, par jour, par station et par agent.',
+                        'items' => "Tableaux de bord de la direction et des gérants\nClassement des stations\nExport tableur qui s’ouvre directement dans Excel",
+                    ],
+                    [
+                        'icon' => 'wrench',
+                        'title' => 'Maintenance et contrôles',
+                        'description' => 'Le matériel des stations et les visites des contrôleurs.',
+                        'items' => "Pompes, pistolets et cuves de chaque station\nMatériel retiré archivé, jamais effacé\nContrôles terrain et suite donnée",
+                    ],
+                    [
+                        'icon' => 'shield-check',
+                        'title' => 'Droits et journal',
+                        'description' => 'Qui peut faire quoi, et qui a fait quoi.',
+                        'items' => "Rôles recomposables sans mise à jour du logiciel\nJournal des données sensibles\nPhotos et pièces sur un stockage privé",
+                    ],
+                ],
+                'integrations' => [
+                    ['label' => 'Console web, au bureau'],
+                    ['label' => 'Application Android et iPhone'],
+                    ['label' => 'Saisie hors ligne'],
+                    ['label' => 'QR code sur les bons'],
+                    ['label' => 'Exports Excel'],
+                    ['label' => 'Photos des compteurs'],
+                ],
+                'faqs' => [
+                    [
+                        'question' => 'Comment l’écart d’un poste est-il calculé ?',
+                        'answer' => 'Les litres relevés à chaque pistolet, multipliés par le prix du carburant, donnent le montant attendu. On y compare les espèces remises et les bons carburant encaissés. Un manquant et un excédent sont présentés séparément, pour qu’ils ne s’annulent pas dans les totaux.',
+                    ],
+                    [
+                        'question' => 'Que se passe-t-il quand une station n’a pas de réseau ?',
+                        'answer' => 'L’application mobile continue d’enregistrer. Les relevés partent quand la connexion revient, et un envoi répété n’est jamais compté deux fois.',
+                    ],
+                    [
+                        'question' => 'Les photos des compteurs sont-elles obligatoires ?',
+                        'answer' => 'Oui, pour l’ouverture et la clôture d’un poste. Une photo ne peut servir qu’une seule fois, même renommée, et elle est gardée sur un stockage privé.',
+                    ],
+                    [
+                        'question' => 'Nos données sont-elles séparées de celles d’autres sociétés ?',
+                        'answer' => 'Oui. Chaque société a sa propre installation, avec sa base de données et ses sauvegardes.',
+                    ],
+                    [
+                        'question' => 'Comment Sahel Fuel est-il vendu ?',
+                        'answer' => 'Par modules. Le socle couvre les stations, les postes, les cuves et les approvisionnements ; bons carburant, boutique et rapports s’ajoutent selon vos besoins. Nous établissons un devis.',
+                    ],
+                ],
+                'seo_description' => 'Sahel Fuel, le logiciel d’IMR Digital pour les réseaux de stations-service : index des pompes, jaugeage des cuves, clôture des postes, approvisionnements, clients et bons carburant.',
             ],
         ];
     }
