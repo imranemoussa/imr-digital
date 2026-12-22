@@ -1,19 +1,12 @@
-<article class="product-card reveal" data-delay="{{ $delay ?? 0 }}">
-    <div class="product-card__head">
-        <x-product-mark :product="$product" size="lg" />
-        <div>
-            <span class="product-card__cat">{{ $product->category }}</span>
-            <h3><a href="{{ $product->url() }}">{{ $product->name }}</a></h3>
-        </div>
+<article class="product-row" style="--c: {{ $product->color }}">
+    <div class="product-row__text">
+        <p class="app-panel__name"><x-product-mark :product="$product" size="sm" /><span><strong>{{ $product->name }}</strong>{{ $product->category }}</span></p>
+        <h2 class="h2"><a href="{{ $product->url() }}">{{ typo($product->hero_title ?: $product->tagline) }}</a></h2>
+        <p>{{ $product->summary }}</p>
+        <ul class="index-list__items">
+            @foreach (collect($product->features)->take(4) as $feature)<li>{{ $feature['title'] ?? '' }}</li>@endforeach
+        </ul>
+        <a href="{{ $product->url() }}" class="app-panel__link">Découvrir {{ $product->name }}</a>
     </div>
-    <p class="product-card__tagline">{{ $product->tagline }}</p>
-    <p class="product-card__summary">{{ $product->summary }}</p>
-    <ul class="product-card__features">
-        @foreach (collect($product->features)->take(4) as $feature)
-            <li><x-glyph name="check" stroke="2.25" />{{ $feature['title'] ?? '' }}</li>
-        @endforeach
-    </ul>
-    <div class="product-card__foot">
-        <a href="{{ $product->url() }}" class="link-arrow">Découvrir {{ $product->name }}<x-glyph name="arrow-right" /></a>
-    </div>
+    <div class="product-row__visual"><x-product-visual :product="$product" /></div>
 </article>

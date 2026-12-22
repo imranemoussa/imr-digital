@@ -1,8 +1,5 @@
                     @if (session('status') === 'contact-sent')
-                        <div class="alert alert--success" role="status">
-                            <x-glyph name="check-circle" />
-                            <div><strong>Message envoyé, merci !</strong>Nous revenons vers vous très rapidement.</div>
-                        </div>
+                        <x-receipt :receipt="session('receipt', [])" label="Message" title="Message envoyé, merci.">Nous revenons vers vous très rapidement.</x-receipt>
                     @endif
                     @if ($errors->any())
                         <div class="alert alert--error" role="alert">

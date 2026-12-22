@@ -6,7 +6,6 @@ use App\Enums\LeadStatus;
 use App\Enums\PostCategory;
 use App\Enums\ReleaseStatus;
 use App\Enums\ReleaseType;
-use App\Models\Client;
 use App\Models\ContactMessage;
 use App\Models\DemoRequest;
 use App\Models\Post;
@@ -17,8 +16,9 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Contenu FICTIF de démonstration (clients, témoignages, versions, articles,
- * demandes). À remplacer par les vraies données dans l'administration.
+ * Contenu FICTIF de démonstration (témoignages, versions, articles, demandes).
+ * À remplacer par les vraies données dans l'administration. Pas de clients inventés :
+ * seuls les vrais clients, créés par les migrations, apparaissent sur le site.
  */
 class DemoContentSeeder extends Seeder
 {
@@ -26,45 +26,21 @@ class DemoContentSeeder extends Seeder
     {
         $products = Product::query()->get()->keyBy('slug');
 
-        $this->clients($products);
         $this->testimonials($products);
         $this->releases($products);
         $this->posts($products);
         $this->requests($products);
     }
 
-    protected function clients($products): void
-    {
-        $clients = [
-            ['Alpha Logistique', 'Transport & logistique', ['distri']],
-            ['Beta Santé', 'Santé', ['docucore', 'rapido']],
-            ['Gamma Finance', 'Microfinance', ['docucore']],
-            ['Delta Éducation', 'Enseignement privé', ['gesko']],
-            ['Epsilon Commerce', 'Grande distribution', ['rapido', 'distri']],
-            ['Zeta Construction', 'BTP', ['docucore']],
-            ['Eta Assurances', 'Assurance', ['docucore']],
-            ['Theta Distribution', 'Distribution FMCG', ['distri']],
-            ['Iota Énergie', 'Énergie', ['docucore']],
-            ['Kappa Télécom', 'Télécommunications', ['docucore', 'distri']],
-            ['Lambda Institut', 'Enseignement supérieur', ['gesko']],
-            ['Sigma Restauration', 'Restauration', ['rapido']],
-        ];
-
-        foreach ($clients as $index => [$name, $sector, $slugs]) {
-            $client = Client::query()->updateOrCreate(['name' => $name], ['sector' => $sector, 'sort' => $index + 1, 'is_active' => true]);
-            $client->products()->sync($products->only($slugs)->pluck('id'));
-        }
-    }
-
     protected function testimonials($products): void
     {
         $items = [
-            ['docucore', 'Aïcha M.', 'Directrice administrative', 'Gamma Finance', 'Nous retrouvions difficilement nos dossiers de crédit. Avec DocuCore, tout est indexé et validé en ligne : nos délais de traitement ont été divisés par deux.'],
-            ['rapido', 'Ibrahim S.', 'Gérant', 'Epsilon Commerce', 'Rapidos a changé notre quotidien. Les files d\'attente ont fondu, et je suis les ventes de mes trois magasins en direct depuis mon téléphone.'],
-            ['gesko', 'Fatouma K.', 'Proviseure', 'Delta Éducation', 'Les bulletins qui nous prenaient une semaine sont prêts en une heure. Et les parents apprécient énormément de recevoir les notes par SMS.'],
-            ['distri', 'Moussa A.', 'Directeur commercial', 'Theta Distribution', 'Nos commerciaux ont gagné en efficacité dès le premier mois. Les commandes arrivent au dépôt instantanément et nos impayés ont fortement baissé.'],
-            ['docucore', 'Ousmane D.', 'Responsable qualité', 'Zeta Construction', 'Les circuits de validation des plans et des contrats sont enfin tracés. Un vrai gain de temps et de sérénité pour nos audits.'],
-            ['rapido', 'Mariama B.', 'Propriétaire', 'Sigma Restauration', 'Simple, rapide, et ça marche même quand internet coupe. Exactement ce qu\'il nous fallait pour le restaurant.'],
+            ['gesko', 'Ibrahim S.', 'Gérant', 'Delta Commerce', 'Les crédits clients étaient dans un cahier. Maintenant je sais qui doit combien, et le soir je vois ce que mes deux boutiques ont vendu.'],
+            ['rapido', 'Fatouma K.', 'Propriétaire', 'Lambda Alimentation', 'Je demande combien on a vendu hier et j\'ai le chiffre tout de suite, sans chercher dans les menus.'],
+            ['distri', 'Moussa A.', 'Directeur commercial', 'Theta Distribution', 'Chaque versement d\'un commercial arrive avec la photo du reçu. Les écarts se voient le jour même, plus à la fin du mois.'],
+            ['docucore', 'Aïcha M.', 'Avocate associée', 'Gamma Avocats', 'Les pièces, les audiences et les échéances de chaque dossier sont sur la même page. Les rappels arrivent avant l\'audience.'],
+            ['gesko', 'Mariama B.', 'Gérante', 'Iota Cosmétiques', 'Le stock baisse à chaque vente. On ne recompte plus tout le magasin pour savoir ce qu\'il faut racheter.'],
+            ['distri', 'Ousmane D.', 'Responsable production', 'Sigma Biscuiterie', 'Ce qui sort de l\'atelier, ce qui part en camion et ce qui revient : tout se recoupe dans la même application.'],
         ];
 
         foreach ($items as $index => [$slug, $author, $role, $company, $quote]) {
@@ -83,24 +59,24 @@ class DemoContentSeeder extends Seeder
     {
         $data = [
             'docucore' => [
-                ['3.0.0', 'Nouvelle interface et workflows visuels', ReleaseType::Major, ReleaseStatus::Released, -120, [['added', 'Éditeur visuel de circuits de validation'], ['improved', 'Interface entièrement repensée, plus rapide'], ['added', 'Mode sombre']]],
-                ['3.1.0', 'Signature électronique intégrée', ReleaseType::Minor, ReleaseStatus::Released, -45, [['added', 'Signature électronique avec horodatage'], ['improved', 'OCR 40 % plus rapide sur les lots volumineux'], ['fixed', 'Correction de l\'aperçu des fichiers TIFF multipages']]],
-                ['3.1.2', 'Correctifs de sécurité', ReleaseType::Security, ReleaseStatus::Released, -10, [['security', 'Renforcement de la politique de mots de passe'], ['fixed', 'Correction de l\'export des métadonnées en CSV']]],
-                ['3.2.0', 'Partage externe et espaces collaboratifs', ReleaseType::Minor, ReleaseStatus::InProgress, 20, [['added', 'Liens de partage expirables'], ['added', 'Dépôt de documents par des partenaires externes']]],
+                ['3.0.0', 'Application mobile', ReleaseType::Major, ReleaseStatus::Released, -120, [['added', 'Application Android et iPhone reliée par QR code'], ['added', 'Pièces photographiées et rangées dans le dossier'], ['improved', 'Fiche dossier en onglets sur mobile']]],
+                ['3.1.0', 'Modèles du cabinet', ReleaseType::Minor, ReleaseStatus::Released, -45, [['added', 'Coquilles Word remplies avec les données du dossier'], ['added', 'Édition des fichiers Word dans le navigateur'], ['fixed', 'Aperçu des PDF scannés de plusieurs pages']]],
+                ['3.1.2', 'Correctifs de sécurité', ReleaseType::Security, ReleaseStatus::Released, -10, [['security', 'Expiration des sessions inactives'], ['fixed', 'Export CSV du journal d\'audit']]],
+                ['3.2.0', 'Feuilles de temps', ReleaseType::Minor, ReleaseStatus::InProgress, 20, [['added', 'Temps passé converti en lignes de facture'], ['added', 'Temps par collaborateur et par dossier']]],
             ],
             'rapido' => [
-                ['2.4.0', 'Module restauration', ReleaseType::Minor, ReleaseStatus::Released, -90, [['added', 'Plan de salle et envoi des commandes en cuisine'], ['added', 'Partage d\'addition']]],
-                ['2.5.0', 'Fidélité et ventes à crédit', ReleaseType::Minor, ReleaseStatus::Released, -30, [['added', 'Cartes de fidélité et points'], ['added', 'Ventes à crédit avec échéancier'], ['improved', 'Synchronisation hors ligne plus fiable']]],
-                ['2.5.1', 'Correctif d\'impression', ReleaseType::Patch, ReleaseStatus::Testing, 5, [['fixed', 'Coupure des tickets sur certaines imprimantes 58 mm']]],
+                ['2.4.0', 'Réponses en graphiques', ReleaseType::Minor, ReleaseStatus::Released, -90, [['added', 'Graphiques à côté des tableaux de résultats'], ['added', 'Copie des tableaux vers Excel']]],
+                ['2.5.0', 'Questions à la voix', ReleaseType::Minor, ReleaseStatus::Released, -30, [['added', 'Questions dictées au micro'], ['added', 'Rapports partagés par lien'], ['improved', 'Meilleure compréhension des noms de boutiques']]],
+                ['2.5.1', 'Correctif d\'export', ReleaseType::Patch, ReleaseStatus::Testing, 5, [['fixed', 'Export CSV coupé sur les tableaux de plus de mille lignes']]],
             ],
             'gesko' => [
-                ['4.0.0', 'Application parents', ReleaseType::Major, ReleaseStatus::Released, -150, [['added', 'Application mobile pour les parents'], ['added', 'Notifications des notes et absences']]],
-                ['4.2.0', 'Paiement mobile money des frais', ReleaseType::Minor, ReleaseStatus::Released, -20, [['added', 'Paiement des frais de scolarité par mobile money'], ['improved', 'Bulletins personnalisables par cycle'], ['fixed', 'Calcul des rangs ex aequo']]],
-                ['4.3.0', 'Emplois du temps automatiques', ReleaseType::Minor, ReleaseStatus::Planned, -3, [['added', 'Génération automatique des emplois du temps']]],
+                ['4.0.0', 'Plusieurs boutiques', ReleaseType::Major, ReleaseStatus::Released, -150, [['added', 'Stock et vendeurs propres à chaque boutique'], ['added', 'Transferts de stock entre boutiques']]],
+                ['4.2.0', 'Crédits clients', ReleaseType::Minor, ReleaseStatus::Released, -20, [['added', 'Historique des règlements par client'], ['improved', 'Facture A4 partagée en PDF sur WhatsApp'], ['fixed', 'Arrondi des remises sur les ventes à crédit']]],
+                ['4.3.0', 'Inventaire sur téléphone', ReleaseType::Minor, ReleaseStatus::Planned, -3, [['added', 'Comptage du stock depuis le téléphone']]],
             ],
             'distri' => [
-                ['1.8.0', 'Optimisation des tournées', ReleaseType::Minor, ReleaseStatus::Released, -60, [['added', 'Calcul d\'itinéraires optimisés'], ['improved', 'Carte des clients par secteur']]],
-                ['1.9.0', 'Recouvrement terrain', ReleaseType::Minor, ReleaseStatus::Released, -15, [['added', 'Encaissements terrain avec reçu'], ['added', 'Balance âgée des créances'], ['fixed', 'Arrondis sur les remises en cascade']]],
+                ['1.8.0', 'Sorties commerciales', ReleaseType::Minor, ReleaseStatus::Released, -60, [['added', 'Chargement, retours et échanges par commercial'], ['improved', 'Calcul du net à verser en fin de tournée']]],
+                ['1.9.0', 'Versements contrôlés', ReleaseType::Minor, ReleaseStatus::Released, -15, [['added', 'Photo du reçu jointe à chaque versement'], ['added', 'Validation ou rejet des versements'], ['fixed', 'Arrondis sur les remises en cascade']]],
                 ['2.0.0', 'Nouvelle application mobile', ReleaseType::Major, ReleaseStatus::Planned, 45, [['added', 'Application mobile entièrement réécrite'], ['improved', 'Synchronisation différentielle']]],
             ],
         ];
@@ -131,8 +107,8 @@ class DemoContentSeeder extends Seeder
     protected function posts($products): void
     {
         $posts = [
-            ['Gesko 4.2 : les frais de scolarité payables par mobile money', PostCategory::Product, 'gesko', 'Les parents peuvent désormais régler les frais de scolarité directement depuis leur téléphone, avec un reçu automatique.'],
-            ['5 signes qu\'il est temps de passer à la gestion électronique de documents', PostCategory::Guide, 'docucore', 'Dossiers introuvables, validations interminables, risques de perte : comment savoir si votre organisation est prête pour une GED ?'],
+            ['GESKO 4.2 : l\'historique des crédits clients', PostCategory::Product, 'gesko', 'Chaque client a maintenant sa fiche : ce qu\'il doit, depuis quand, et chacun de ses règlements.'],
+            ['Audiences, échéances, pièces : tenir les dossiers d\'un cabinet', PostCategory::Guide, 'docucore', 'Ce qu\'un cabinet gagne à réunir sur une même fiche les pièces, l\'agenda et les tâches de chaque dossier.'],
             ['IMR Digital au salon du numérique 2026', PostCategory::Event, null, 'Retrouvez notre équipe et découvrez en avant-première les nouveautés de nos logiciels.'],
         ];
 

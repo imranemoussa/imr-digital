@@ -3,9 +3,8 @@
     $is = fn (string ...$names) => collect($names)->contains(fn ($name) => \Illuminate\Support\Str::is($name, $current));
     $links = [
         ['route' => 'services', 'label' => 'Services', 'active' => $is('services')],
-        ['route' => 'references', 'label' => 'Références', 'active' => $is('references')],
         ['route' => 'about', 'label' => 'À propos', 'active' => $is('about')],
-        ['route' => 'blog.index', 'label' => 'Blog', 'active' => $is('blog.*')],
+        ...($hasPosts ? [['route' => 'blog.index', 'label' => 'Blog', 'active' => $is('blog.*')]] : []),
     ];
     $announcement = setting('announcement_enabled') ? setting('announcement_text') : null;
 @endphp
@@ -18,15 +17,6 @@
         </a>
     </div>
 @endif
-
-<div class="topbar">
-    <div class="container topbar__inner">
-        @foreach (array_filter([company('phone'), company('phone2')]) as $phone)
-            <a href="{{ phone_href($phone) }}"><x-glyph name="phone" />{{ $phone }}</a>
-        @endforeach
-        <a href="mailto:{{ company('email') }}" class="topbar__mail"><x-glyph name="mail" />{{ company('email') }}</a>
-    </div>
-</div>
 
 <header @class(['site-header', 'site-header--dark' => $dark]) data-header>
     <div class="container navbar">

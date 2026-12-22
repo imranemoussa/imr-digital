@@ -28,6 +28,13 @@ class ContactController extends Controller
 
         Notifier::send(new ContactMessageReceived($message));
 
-        return back()->with('status', 'contact-sent');
+        return back()->withFragment('envoi')->with([
+            'status' => 'contact-sent',
+            'receipt' => [
+                'ref' => $message->id,
+                'at' => $message->created_at->format('d/m/Y H:i'),
+                'lines' => ['Objet' => $message->subject, 'De la part de' => $message->full_name],
+            ],
+        ]);
     }
 }

@@ -33,20 +33,32 @@
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !menu.hidden) close(); });
     }
 
-    /* Apparition au défilement ------------------------------------------ */
-    const reveals = document.querySelectorAll('.reveal');
-    if (reveals.length && 'IntersectionObserver' in window && !reduceMotion) {
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
-                }
+    /* Dessins au trait (Distri, DocuCore) : chargés à l'approche ---------- */
+    const figures = document.querySelectorAll('[data-figure]');
+    if (figures.length && 'IntersectionObserver' in window) {
+        const figureObserver = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+                figureObserver.unobserve(target);
+                import(target.dataset.figureSrc)
+                    .then((module) => module[target.dataset.figure](target, { label: target.dataset.figureLabel, theme: 'dark', intensity: 0.6 }))
+                    .catch(() => target.remove());
             });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-        reveals.forEach((el) => observer.observe(el));
+        }, { rootMargin: '300px 0px' });
+        figures.forEach((el) => figureObserver.observe(el));
+    }
+
+    /* Surligneur : le trait se dessine quand le titre arrive à l'écran ---- */
+    const surlignes = document.querySelectorAll('[data-surligne]');
+    if ('IntersectionObserver' in window && !reduceMotion) {
+        const surligneObserver = new IntersectionObserver((entries) => {
+            entries.filter((entry) => entry.isIntersecting).forEach(({ target }) => {
+                surligneObserver.unobserve(target);
+                target.classList.add('is-drawn');
+            });
+        }, { threshold: 0.6 });
+        surlignes.forEach((el) => surligneObserver.observe(el));
     } else {
-        reveals.forEach((el) => el.classList.add('is-visible'));
+        surlignes.forEach((el) => el.classList.add('is-drawn'));
     }
 
     /* Compteurs animés (data-count="120" data-suffix="+") ---------------- */

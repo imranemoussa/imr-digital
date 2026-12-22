@@ -56,9 +56,9 @@ class SiteSettings extends Page
             'support_email' => 'support@imr-digital.com',
             'opening_hours' => 'Du lundi au vendredi, de 8 h à 18 h',
             'notification_emails' => config('company.sales_email'),
-            'hero_title' => 'Vos outils de travail et votre image, faits à Niamey',
-            'hero_highlight' => 'faits à Niamey',
-            'hero_subtitle' => 'Logiciels de gestion, sites web, applications mobiles, vidéos publicitaires et affiches.',
+            'hero_title' => 'On a remplacé le cahier. Pas vos habitudes.',
+            'hero_highlight' => 'Pas vos habitudes.',
+            'hero_subtitle' => 'Ventes, stock, crédits clients, versements : nos logiciels tiennent les comptes des boutiques, des usines et des distributeurs. Conçus à Niamey, en francs CFA.',
             'home_stats' => [],
             'clients_title' => 'Ils nous font confiance',
             'announcement_enabled' => false,
@@ -113,7 +113,7 @@ class SiteSettings extends Page
                     Tab::make('Accueil')->icon(Heroicon::OutlinedHome)->schema([
                         Section::make('En-tête de la page d\'accueil')->columns(2)->schema([
                             TextInput::make('hero_title')->label('Titre principal')->required()->maxLength(120)->columnSpanFull(),
-                            TextInput::make('hero_highlight')->label('Mot mis en couleur')->helperText('Doit figurer dans le titre.'),
+                            TextInput::make('hero_highlight')->label('Fin du titre, sur sa propre ligne')->helperText('Doit figurer dans le titre.'),
                             TextInput::make('clients_title')->label('Titre du bandeau clients'),
                             Textarea::make('hero_subtitle')->label('Sous-titre')->rows(3)->maxLength(300)->columnSpanFull(),
                         ]),

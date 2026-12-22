@@ -23,7 +23,7 @@ Route::middleware(SiteMaintenance::class)->group(function () {
     Route::get('logiciels/{slug}/nouveautes', [ProductController::class, 'changelog'])->name('products.changelog');
 
     Route::get('services', [PageController::class, 'services'])->name('services');
-    Route::get('references', [PageController::class, 'references'])->name('references');
+    Route::permanentRedirect('references', 'a-propos'); // ancienne page Références, retirée
     Route::get('a-propos', [PageController::class, 'about'])->name('about');
 
     Route::get('blog', [BlogController::class, 'index'])->name('blog.index');

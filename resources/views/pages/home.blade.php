@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('header', 'dark')
+@section('body_class', 'home')
+
+@push('head')
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap">
+    <link rel="stylesheet" href="{{ asset_versioned('assets/css/home.css') }}">
+@endpush
 
 @php
     // Aucun chiffre par défaut : seuls ceux saisis dans l'administration s'affichent.
@@ -8,110 +14,49 @@
 @endphp
 
 @section('content')
-    {{-- Accroche --}}
-    <section class="hero">
-        <div class="container hero__grid">
-            <div>
-                @php
-                    $heroTitle = e(setting('hero_title', 'Vos outils de travail et votre image, faits à Niamey'));
-                    $highlight = e(setting('hero_highlight', 'faits à Niamey'));
-                    if ($highlight !== '') {
-                        $heroTitle = preg_replace('/'.preg_quote($highlight, '/').'/u', '<span class="text-gradient">'.$highlight.'</span>', $heroTitle, 1);
-                    }
-                @endphp
-                <h1 class="display reveal">{!! $heroTitle !!}</h1>
-                <p class="lead reveal" data-delay="1">{{ setting('hero_subtitle', 'Logiciels de gestion, sites web, applications mobiles, vidéos publicitaires et affiches.') }}</p>
-                <div class="actions reveal" data-delay="2">
-                    <a href="#contact" class="btn btn--primary btn--lg">Demander un devis<x-glyph name="arrow-right" /></a>
-                    <a href="#realisations" class="btn btn--ghost-light btn--lg">Voir ce qu'on fait</a>
-                </div>
-            </div>
-
-            <div class="suite reveal" data-delay="2">
-                @foreach ($products as $product)
-                    <a href="{{ $product->url() }}" class="suite__item">
-                        <x-product-mark :product="$product" />
-                        <strong>{{ $product->name }}</strong>
-                        <span>{{ $product->category }}</span>
-                    </a>
-                @endforeach
-            </div>
-        </div>
-    </section>
-
-    {{-- Qui nous sommes --}}
-    <section class="section section--tight">
-        <div class="container container--narrow section-head--center">
-            <p class="eyebrow">Qui nous sommes</p>
-            <h2 class="h2 mt-1">On code, on filme, on dessine</h2>
-            <p class="lead mt-1">IMR Digital est une équipe de Niamey. Nous écrivons nos propres logiciels, nous construisons les sites et les applications de nos clients, et nous faisons leurs vidéos et leurs affiches.</p>
-        </div>
-    </section>
-
-    <x-ceo-word />
+    <x-hero-cahier :products="$products" />
 
     <x-clients-marquee :clients="$clients" />
 
-    {{-- Logiciels --}}
-    <section class="section section--surface" id="realisations">
+    {{-- Logiciels : un panneau par produit, à sa couleur --}}
+    <section class="section suite-section" id="logiciels">
         <div class="container">
-            <div class="section-head">
-                <p class="eyebrow">Nos logiciels</p>
-                <h2 class="h2">Faits par nous, pour le travail d'ici</h2>
-            </div>
-            <div class="products-grid">
+            <h2 class="statement">Cinq logiciels, chacun fait pour un métier.</h2>
+            <div class="apps">
                 @foreach ($products as $product)
-                    @include('partials.product-card', ['product' => $product, 'delay' => $loop->index % 2])
+                    <article @class(['app-panel', 'app-panel--visual' => $product->hero_image]) style="--c: {{ $product->color }}">
+                        <div class="app-panel__text">
+                            <p class="app-panel__name"><x-product-mark :product="$product" size="sm" /><span><strong>{{ $product->name }}</strong>{{ $product->category }}</span></p>
+                            <h3>{{ typo($product->hero_title) }}</h3>
+                            <p class="app-panel__lead">{{ typo($product->tagline) }}</p>
+                            <a href="{{ $product->url() }}" class="app-panel__link">Découvrir {{ $product->name }}</a>
+                            @unless ($product->hero_image)
+                                <ul class="app-panel__features">
+                                    @foreach (collect($product->features)->take(6) as $feature)<li>{{ $feature['title'] ?? '' }}</li>@endforeach
+                                </ul>
+                            @endunless
+                        </div>
+                        <x-product-visual :product="$product" class="app-panel__visual" />
+                    </article>
                 @endforeach
             </div>
         </div>
     </section>
 
-    {{-- Flyers et motion design --}}
-    <section class="section section--dark" id="creations">
-        <div class="container">
-            <div class="section-head">
-                <p class="eyebrow" style="color: var(--green-300)">Flyers & motion design</p>
-                <h2 class="h2">Votre publicité, en image et en mouvement</h2>
-                <p class="lead">Affiches, flyers et animations pour les réseaux sociaux. Voici quelques exemples de styles.</p>
-            </div>
-            <div class="flyers">
-                <div class="motion" role="img" aria-label="Exemple d'animation motion design">
-                    <i class="motion__disc"></i><i class="motion__ring"></i><i class="motion__bar"></i>
-                    <p><span>Votre</span><span>marque</span><span>bouge.</span></p>
-                </div>
-                @foreach (['restaurant' => 'Restauration', 'boutique' => 'Mode', 'formation' => 'Formation', 'concert' => 'Événement', 'promo' => 'Promotion'] as $file => $label)
-                    <figure class="reveal">
-                        <img src="{{ asset('assets/images/flyers/'.$file.'.webp') }}" alt="Exemple de flyer : {{ mb_strtolower($label) }}" width="900" height="1272" loading="lazy">
-                        <figcaption>{{ $label }}</figcaption>
-                    </figure>
-                @endforeach
-            </div>
-            <div class="actions mt-3">
-                <a href="#contact" class="btn btn--accent">Commander un visuel<x-glyph name="arrow-right" /></a>
-            </div>
-        </div>
-    </section>
-
-    {{-- Services --}}
+    {{-- Services : un index, pas huit cartes --}}
     @if ($services->isNotEmpty())
         <section class="section">
-            <div class="container">
-                <div class="section-head section-head--split">
-                    <div>
-                        <p class="eyebrow">Services</p>
-                        <h2 class="h2">Ce qu'on peut faire pour vous</h2>
-                    </div>
-                    <a href="{{ route('services') }}" class="btn btn--outline">Le détail<x-glyph name="arrow-right" /></a>
+            <div class="container index-split">
+                <div class="index-split__head">
+                    <h2 class="statement">Quand le logiciel n'existe pas, nous le construisons.</h2>
+                    <p class="lead">De la conception à l'hébergement, la même équipe suit votre projet.</p>
+                    <a href="{{ route('contact') }}" class="btn btn--primary">Parler de votre projet</a>
                 </div>
-                <div class="grid grid--3">
+                <ul class="index-list">
                     @foreach ($services as $service)
-                        <article class="feature service-card reveal" data-delay="{{ $loop->index % 3 }}">
-                            <h3>{{ $service->title }}</h3>
-                            <p>{{ $service->summary }}</p>
-                        </article>
+                        <li><h3>{{ $service->title }}</h3><p>{{ $service->summary }}</p></li>
                     @endforeach
-                </div>
+                </ul>
             </div>
         </section>
     @endif
@@ -126,7 +71,7 @@
                 </div>
                 <div class="grid grid--3">
                     @foreach ($testimonials->take(3) as $testimonial)
-                        <x-testimonial-card :testimonial="$testimonial" class="reveal" data-delay="{{ $loop->index }}" />
+                        <x-testimonial-card :testimonial="$testimonial" />
                     @endforeach
                 </div>
             </div>
@@ -137,7 +82,7 @@
     @if ($stats)
         <section class="section section--tight">
             <div class="container">
-                <div class="stats-band reveal">
+                <div class="stats-band">
                     @foreach ($stats as $stat)
                         <div class="stats-band__item">
                             <span class="stats-band__value"><span data-count="{{ $stat['value'] }}">{{ $stat['value'] }}</span><em>{{ $stat['suffix'] ?? '' }}</em></span>
@@ -162,22 +107,12 @@
                 </div>
                 <div class="grid grid--3">
                     @foreach ($posts as $post)
-                        <x-post-card :post="$post" class="reveal" data-delay="{{ $loop->index }}" />
+                        <x-post-card :post="$post" />
                     @endforeach
                 </div>
             </div>
         </section>
     @endif
 
-    {{-- Contact --}}
-    <section class="section" id="contact">
-        <div class="container container--narrow">
-            <div class="section-head section-head--center">
-                <p class="eyebrow">Contact</p>
-                <h2 class="h2">Vous avez un projet ?</h2>
-                <p class="lead">Dites-nous ce qu'il vous faut, même en deux lignes.</p>
-            </div>
-            @include('partials.contact-form')
-        </div>
-    </section>
+    <x-cta-band title="Voyez-le fonctionner sur votre activité" text="Une démonstration en ligne ou dans vos locaux, avec vos cas réels." />
 @endsection

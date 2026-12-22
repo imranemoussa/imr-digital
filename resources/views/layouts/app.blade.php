@@ -19,7 +19,7 @@
     <meta property="og:locale" content="fr_FR">
     <meta name="twitter:card" content="summary_large_image">
 
-    <meta name="theme-color" content="#0F1729">
+    <meta name="theme-color" content="#124a35">
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icon-192.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
@@ -28,6 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="{{ asset_versioned('assets/css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset_versioned('assets/css/brand.css') }}">
 
     <script type="application/ld+json">
         {!! json_encode([

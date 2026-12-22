@@ -4,9 +4,8 @@
 
 @section('content')
     <x-page-hero
-        eyebrow="Nos logiciels"
-        title="Des logiciels de gestion conçus pour durer"
-        lead="Chaque logiciel IMR Digital répond à un métier précis, avec la même promesse : simple à prendre en main, robuste au quotidien, accompagné par une équipe proche de vous."
+        title="Boutique, usine, dossiers : à chaque métier son logiciel"
+        lead="GESKO tient la caisse et le stock. Distri suit la marchandise jusqu'à l'encaissement. DocuCore tient les dossiers des cabinets d'avocats, de notaires et d'huissiers. Sahel Fuel recoupe les pompes, les cuves et la caisse des stations-service. Rapido répond à vos questions sur les chiffres."
         :crumbs="['Logiciels' => null]"
     />
 
@@ -14,7 +13,7 @@
         <div class="container">
             <div class="products-grid">
                 @foreach ($products as $product)
-                    @include('partials.product-card', ['product' => $product, 'delay' => $loop->index % 2])
+                    @include('partials.product-card', ['product' => $product])
                 @endforeach
             </div>
         </div>
@@ -22,27 +21,17 @@
 
     <section class="section section--surface">
         <div class="container">
-            <div class="section-head section-head--center">
-                <p class="eyebrow">Le socle commun</p>
-                <h2 class="h2">Ce que vous retrouvez dans tous nos logiciels</h2>
-            </div>
-            <div class="grid grid--4">
-                @foreach ([
-                    ['icon' => 'cloud', 'title' => 'Cloud ou sur site', 'text' => 'Hébergé par IMR Digital ou installé sur votre infrastructure.'],
-                    ['icon' => 'smartphone', 'title' => 'Web & mobile', 'text' => 'Accessible depuis un navigateur, une tablette ou un smartphone.'],
-                    ['icon' => 'lock', 'title' => 'Droits & audit', 'text' => 'Rôles personnalisables et traçabilité complète des actions.'],
-                    ['icon' => 'refresh', 'title' => 'Mises à jour incluses', 'text' => 'Nouvelles fonctionnalités et correctifs livrés en continu.'],
-                ] as $item)
-                    <div class="feature reveal" data-delay="{{ $loop->index }}">
-                        <h3>{{ $item['title'] }}</h3>
-                        <p>{{ $item['text'] }}</p>
-                    </div>
-                @endforeach
-            </div>
+            <h2 class="h2"><mark class="surligne" data-surligne>Ce qui ne change pas d'un logiciel à l'autre</mark></h2>
+            <dl class="facts">
+                <div><dt>Où il tourne</dt><dd>Chez nous dans le cloud, ou sur vos serveurs</dd></div>
+                <div><dt>Avec quoi</dt><dd>Un navigateur, une tablette ou un téléphone</dd></div>
+                <div><dt>Qui voit quoi</dt><dd>Des droits par rôle et un journal des actions</dd></div>
+                <div><dt>Les mises à jour</dt><dd>Comprises, corrections et nouveautés</dd></div>
+            </dl>
         </div>
     </section>
 
     <x-clients-marquee :clients="$clients" />
 
-    <x-cta-band title="Vous hésitez entre plusieurs solutions ?" text="Décrivez-nous votre activité : nous vous orientons vers le logiciel — ou la combinaison — la plus adaptée." />
+    <x-cta-band title="Vous ne savez pas lequel choisir ?" text="Dites-nous ce que vous vendez, stockez ou classez : nous vous dirons lequel prendre." />
 @endsection

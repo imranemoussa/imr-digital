@@ -1,11 +1,11 @@
 @props([
-    'title' => 'Prêt à moderniser votre gestion ?',
-    'text' => 'Échangeons sur vos besoins : nos experts vous présentent la solution adaptée et vous accompagnent jusqu\'à la mise en production.',
+    'title' => 'Montrez-nous comment vous travaillez',
+    'text' => 'Caisse, stock, crédits clients, bordereaux : nous vous montrons ce que le logiciel prend en charge.',
     'product' => null,
 ])
 <section class="section section--tight">
     <div class="container">
-        <div class="cta-band reveal">
+        <div class="cta-band">
             <div>
                 <h2 class="h2">{{ $title }}</h2>
                 <p>{{ $text }}</p>

@@ -4,9 +4,8 @@
 
 @section('content')
     <x-page-hero
-        eyebrow="À propos"
-        title="Nous construisons les outils numériques des organisations africaines"
-        lead="IMR Digital est un éditeur de logiciels et une agence digitale. Notre mission : rendre la gestion simple, fiable et accessible, partout."
+        title="De la boutique à l'usine, nous écrivons les logiciels du travail quotidien"
+        lead="IMR Digital édite ses propres logiciels de gestion et construit des sites et des applications sur mesure."
         :crumbs="['À propos' => null]"
     />
 
@@ -17,61 +16,46 @@
                     <p class="eyebrow">Notre histoire</p>
                     <h2 class="h2 mt-1">{{ setting('about_title', 'Du projet sur mesure à l\'édition de logiciels') }}</h2>
                     <div class="prose mt-2">
-                        @foreach (preg_split('/\n\s*\n/', setting('about_text', "IMR Digital est une équipe de Niamey. Nous écrivons nos propres logiciels : GESKO pour les boutiques, Distri pour ceux qui produisent et distribuent, Rapido pour interroger ses chiffres en français.\n\nNous faisons aussi des sites web, des applications mobiles, des vidéos publicitaires et des affiches.")) as $paragraph)
+                        @foreach (preg_split('/\n\s*\n/', setting('about_text', "IMR Digital est une équipe de Niamey. Nous écrivons nos propres logiciels : GESKO pour les boutiques, Distri pour ceux qui produisent et distribuent, DocuCore pour les cabinets d'avocats et de notaires, Sahel Fuel pour les réseaux de stations-service, Rapido pour interroger ses chiffres en français.\n\nNous faisons aussi des sites web, des applications mobiles, des vidéos publicitaires et des affiches.")) as $paragraph)
                             <p>{{ $paragraph }}</p>
                         @endforeach
                     </div>
                 </div>
-                <div class="overview__card reveal" style="text-align: center">
+                <div class="overview__card" style="text-align: center">
                     <x-logo layout="stacked" style="max-width: 280px; margin: 0 auto" />
                 </div>
             </div>
         </div>
     </section>
 
-    <x-ceo-word />
-
     <section class="section section--surface">
-        <div class="container">
-            <div class="section-head section-head--center">
-                <p class="eyebrow">Nos valeurs</p>
-                <h2 class="h2">Ce qui guide notre travail</h2>
+        <div class="container index-split">
+            <div class="index-split__head">
+                <h2 class="h2">Ce que nous nous imposons</h2>
             </div>
-            <div class="grid grid--4">
+            <ul class="index-list">
                 @foreach ([
-                    ['icon' => 'target', 'title' => 'Utilité', 'text' => 'Chaque fonctionnalité doit résoudre un vrai problème de nos utilisateurs.'],
-                    ['icon' => 'shield-check', 'title' => 'Fiabilité', 'text' => 'Vos données et votre activité méritent des outils robustes et sécurisés.'],
-                    ['icon' => 'handshake', 'title' => 'Proximité', 'text' => 'Nous connaissons nos clients et restons joignables, simplement.'],
-                    ['icon' => 'trending-up', 'title' => 'Amélioration continue', 'text' => 'Nos logiciels progressent chaque mois grâce à vos retours.'],
+                    ['title' => 'Être utile', 'text' => 'Une fonction qui ne règle pas un vrai problème n\'a pas sa place dans le logiciel.'],
+                    ['title' => 'Tenir tous les jours', 'text' => 'Une vente, un crédit ou un versement enregistré doit se retrouver.'],
+                    ['title' => 'Rester joignables', 'text' => 'Nous connaissons nos clients, et ils savent qui appeler.'],
+                    ['title' => 'Écouter le terrain', 'text' => 'Nos logiciels évoluent à partir de vos retours.'],
                 ] as $value)
-                    <div class="feature reveal" data-delay="{{ $loop->index }}">
-                        <h3>{{ $value['title'] }}</h3>
-                        <p>{{ $value['text'] }}</p>
-                    </div>
+                    <li><h3>{{ $value['title'] }}</h3><p>{{ $value['text'] }}</p></li>
                 @endforeach
-            </div>
+            </ul>
         </div>
     </section>
 
     <section class="section">
         <div class="container">
-            <div class="section-head section-head--center">
-                <p class="eyebrow">Ce que nous faisons</p>
-                <h2 class="h2">Web · Mobile · Solutions</h2>
+            <div class="section-head">
+                <h2 class="h2">Les logiciels que nous éditons</h2>
             </div>
-            <div class="grid grid--4">
-                @foreach ($products as $product)
-                    <a href="{{ $product->url() }}" class="feature reveal" data-delay="{{ $loop->index }}">
-                        <x-product-mark :product="$product" style="margin-bottom: 18px" />
-                        <h3>{{ $product->name }}</h3>
-                        <p>{{ $product->category }}</p>
-                    </a>
-                @endforeach
-            </div>
+            @include('partials.product-rows', ['items' => $products])
         </div>
     </section>
 
     <x-clients-marquee :clients="$clients" />
 
-    <x-cta-band title="Travaillons ensemble" text="Que vous cherchiez un logiciel prêt à l'emploi ou une solution sur mesure, parlons-en." />
+    <x-cta-band title="Dites-nous ce qui vous fait perdre du temps" text="Un stock faux, des crédits oubliés, des dossiers introuvables : nous vous dirons si l'un de nos logiciels suffit ou s'il faut construire." />
 @endsection

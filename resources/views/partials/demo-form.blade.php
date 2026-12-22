@@ -2,10 +2,7 @@
 @php $products ??= collect(); @endphp
 <div class="form-card">
     @if (session('status') === 'demo-sent')
-        <div class="alert alert--success" role="status">
-            <x-glyph name="check-circle" />
-            <div><strong>Demande bien reçue, merci !</strong>Un expert vous recontacte sous 24 heures ouvrées pour planifier votre démonstration.</div>
-        </div>
+        <x-receipt :receipt="session('receipt', [])" title="Demande reçue, merci.">Un expert vous recontacte sous 24 heures ouvrées pour planifier votre démonstration.</x-receipt>
     @endif
     @if ($errors->any())
         <div class="alert alert--error" role="alert">

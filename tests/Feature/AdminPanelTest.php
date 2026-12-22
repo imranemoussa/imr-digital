@@ -20,6 +20,7 @@ use App\Models\Product;
 use App\Models\ProductRelease;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -30,7 +31,8 @@ class AdminPanelTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(DatabaseSeeder::class);
+        // Les pages d'édition et la mise en ligne d'une version ont besoin de versions fictives.
+        $this->seed([DatabaseSeeder::class, DemoContentSeeder::class]);
     }
 
     protected function user(UserRole $role): User
